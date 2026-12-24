@@ -346,16 +346,17 @@ body.party .wrap{max-width:100%}
   </div>
 
   <div class="card">
-    <h2>🌐 Entrar con Google</h2>
+    <h2>🌐 Entrar con Google o Facebook</h2>
     <p class="small"><b>Google ya está encendido</b> y registrado a nombre de Héctor Valencia. Toca el botón oficial, elige tu cuenta y tu perfil queda separado de los demás en este celular.</p>
-    <p class="small">Solo usaremos tu nombre, tu correo y tu foto para crear tu perfil en la app. No publicaremos nada por ti y no vendemos tus datos. Puedes borrar tus datos cuando quieras. Facebook sigue en registro, sin fingir que ya funciona.</p>
+    <p class="small">Solo usaremos tu nombre, tu correo y tu foto para crear tu perfil en la app. No publicaremos nada por ti y no vendemos tus datos. Puedes borrar tus datos cuando quieras. <b>Continuar con Facebook ya está conectado</b>, pero Meta dejó la app «Sin publicar» hasta su verificación, así que por ahora puede funcionar solo para Héctor como dueño.</p>
     <p class="small"><a href="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/privacidad.html" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:800">Privacidad</a> · <a href="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/terminos.html" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:800">Términos</a> · <a href="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/eliminacion-datos.html" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:800">Eliminar mis datos</a></p>
     <div id="googleBox" style="display:flex;justify-content:center;min-height:44px;margin:12px 0"></div>
     <div class="btnrow">
       <button class="btn" id="btnGoogle" type="button">Entrar con Google</button>
-      <button class="btn ghost" disabled>Entrar con Facebook · en registro</button>
+      <button class="btn ghost" id="btnFacebook" type="button">Continuar con Facebook</button>
     </div>
     <p class="tiny" id="googleMsg" role="status"></p>
+    <p class="tiny" id="facebookMsg" role="status"></p>
     <div class="notice info">🛡️ <b>Sello de confianza:</b> solo tu voz y tu cara, o las de otra persona con su permiso claro. Nada de imitar artistas famosos ni a nadie sin permiso.</div>
     <p class="tiny" id="loginMsg"></p>
   </div>
@@ -1162,7 +1163,7 @@ body.party .wrap{max-width:100%}
 </section>
 
 <footer>© 2026 Héctor Valencia. Todos los derechos reservados.<br>
-Mi Artista Virtual v2.5 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
+Mi Artista Virtual v2.6 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
 </div>
 
 <nav class="tabs"><div class="in">
@@ -1868,8 +1869,8 @@ const MAV_PAY_PRODUCTS={vecino:{name:"Plan Vecino",price:49,per:"/mes"},artista:
    seguridad la pone RLS; la service_role jamás va en la app. La
    sincronización es opcional, local-primero y requiere cuenta + permiso. */
 const MAV_SERVIDOR={activo:true,sincronizacionDisponible:true,url:"https://xxyaknodvkiozurrasly.supabase.co",anonKey:"sb_publishable_dReeUZHfZUyIDVQouZE31g_L2QsrmLS",estado:"servidor conectado; la app verifica configuracion y v_canciones_publicas en vivo"};
-/* Google real en producción; client_id público. Facebook sigue en registro. */
-const MAV_ACCESOS={googleClientId:"699531172856-g0b7irmtdqvh5uu0q6su9hh4cogrbp50.apps.googleusercontent.com",facebookAppId:""};
+/* Google real en producción y Facebook conectado; solo IDs públicos. */
+const MAV_ACCESOS={googleClientId:"699531172856-g0b7irmtdqvh5uu0q6su9hh4cogrbp50.apps.googleusercontent.com",facebookAppId:"1864441734599649"};
 function validPayUrl(url){
   try{
     const u=new URL(String(url||"").trim());
@@ -4300,7 +4301,7 @@ mavUpdateServerUI();mavProbeServer();
 /* ===== v2.4 · Entrar con Google real (Google Identity Services) =====
    Proyecto Google mi-artista-virtual en producción. Solo client_id público;
    ningún secreto en la app. El perfil Google queda separado en este celular,
-   igual que invitado/PIN/WhatsApp. Facebook sigue en registro honesto. */
+   igual que invitado/PIN/WhatsApp. Facebook va en su bloque v2.6. */
 const MAV_GOOGLE_WEB_URL="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/";
 function mavGoogleMsg(t){const el=$("googleMsg");if(el)el.textContent=t||"";}
 function mavInWebView(){return location.protocol==="file:"||/;\s*wv\)/.test(navigator.userAgent||"");}
@@ -4397,6 +4398,71 @@ async function mavInitGoogle(showPrompt){
 }
 if($("btnGoogle"))$("btnGoogle").onclick=()=>mavInitGoogle(true);
 mavInitGoogle(false);
+
+/* ===== v2.6 · Continuar con Facebook (SDK oficial de Meta) =====
+   App Meta registrada a nombre de Héctor Valencia. Solo App ID público;
+   ningún App Secret en la app. Meta la dejó «Sin publicar» hasta su
+   verificación, así que puede funcionar solo para Héctor como dueño;
+   el perfil Facebook queda separado en este celular. */
+function mavFacebookMsg(t){const el=$("facebookMsg");if(el)el.textContent=t||"";}
+let mavFacebookReady=false,mavFacebookLoading=null;
+function mavLoadFacebook(){
+  if(window.FB&&mavFacebookReady)return Promise.resolve(true);
+  if(mavFacebookLoading)return mavFacebookLoading;
+  mavFacebookLoading=new Promise((resolve,reject)=>{
+    window.fbAsyncInit=function(){
+      try{FB.init({appId:MAV_ACCESOS.facebookAppId,cookie:true,xfbml:false,version:"v21.0"});mavFacebookReady=true;resolve(true);}
+      catch(e){reject(e);}
+    };
+    if(document.getElementById("facebook-jssdk")){setTimeout(()=>window.FB?resolve(true):reject(new Error("fb-missing")),3000);return;}
+    const sc=document.createElement("script");sc.id="facebook-jssdk";sc.async=true;sc.defer=true;
+    sc.src="https://connect.facebook.net/es_LA/sdk.js";
+    sc.onerror=()=>reject(new Error("fb-load"));
+    document.head.appendChild(sc);
+    setTimeout(()=>{if(!mavFacebookReady)reject(new Error("fb-timeout"));},12000);
+  }).catch(e=>{mavFacebookLoading=null;throw e;});
+  return mavFacebookLoading;
+}
+async function mavHandleFacebookProfile(datos){
+  if(!datos||!datos.id){mavFacebookMsg("Facebook no confirmó tu cuenta. Inténtalo otra vez o entra con Google/PIN.");return;}
+  const id="facebook:"+(await mavHashText("mav-facebook:"+String(datos.id))).slice(0,32);
+  let p=DB.profiles[id];
+  const name=String(datos.name||"Vecino Facebook").slice(0,80);
+  const photo=String((datos.picture&&datos.picture.data&&datos.picture.data.url)||"");
+  if(!p){
+    p=newProfile("facebook",name,{avatar:"📘",email:String(datos.email||""),photo});
+    delete DB.profiles[p.id];p.id=id;DB.profiles[id]=p;
+  }else{
+    p.type="facebook";p.name=name;p.email=String(datos.email||p.email||"");p.photo=String(photo||p.photo||"");
+  }
+  mavFacebookMsg("✅ Entraste con Facebook. Tu perfil quedó separado en este celular.");
+  enter(p);
+}
+async function mavLoginFacebook(){
+  if(mavInWebView()){
+    mavFacebookMsg("Facebook entra por la versión web segura. Ábrela o usa Google/PIN/WhatsApp aquí.");
+    window.open(MAV_GOOGLE_WEB_URL,"_blank","noopener");
+    return;
+  }
+  try{
+    mavFacebookMsg("Cargando Facebook…");
+    await mavLoadFacebook();
+    FB.login(resp=>{
+      if(resp&&resp.authResponse){
+        FB.api("/me",{fields:"id,name,email,picture"},datos=>{
+          if(datos&&!datos.error)mavHandleFacebookProfile(datos);
+          else mavFacebookMsg("Facebook no completó tu perfil. Inténtalo otra vez o entra con Google/PIN.");
+        });
+      }else{
+        mavFacebookMsg("Facebook no completó el acceso. Meta dejó esta app sin publicar hasta su verificación, así que por ahora puede funcionar solo para Héctor como dueño. Entra con Google/PIN mientras tanto.");
+      }
+    },{scope:"public_profile,email"});
+  }catch(e){
+    mavFacebookMsg("No se pudo cargar Facebook ahorita. Revisa tu internet o entra con Google/PIN.");
+  }
+}
+if($("btnFacebook"))$("btnFacebook").onclick=mavLoginFacebook;
+
 
 </script>
 <script>
