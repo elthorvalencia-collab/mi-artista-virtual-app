@@ -1,5 +1,5 @@
-/* Mi Artista Virtual v2.6 — service worker offline · © 2026 Héctor Valencia */
-const VERSION = "v2.6";
+/* Mi Artista Virtual v2.7 — service worker offline · © 2026 Héctor Valencia */
+const VERSION = "v2.7";
 const CACHE = "mi-artista-virtual-" + VERSION;
 const SHELL = [".", "index.html", "descarga.html", "privacidad.html", "terminos.html",
   "eliminacion-datos.html", "manifest.webmanifest",

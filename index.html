@@ -314,6 +314,13 @@ body.party .wrap{max-width:100%}
   <h1 class="logo">🎤 Mi Artista Virtual</h1>
   <p class="tagline">Tu disquera personal: crea tu cantante, autoriza tu voz<br>y convierte tu historia en canción.<br><span class="pill">🚀 Versión v2 MEGA · 8 artistas y escenario vivo</span></p>
 
+  <div class="card" style="border:2px solid var(--gold)">
+    <h2>👑 Soy el dueño</h2>
+    <p class="small">Solo para <b>Héctor Valencia</b>, el creador. Aquí registras tu PIN fuerte de dueño y entras a tu Centro de Ingresos: ganancias, pagos y precios. No compartas tu PIN por chat ni con nadie.</p>
+    <button class="btn gold big" id="btnOwnerGateLogin">👑 Soy el dueño · entrar a mi panel</button>
+    <p class="tiny" id="ownerGateLoginMsg"></p>
+  </div>
+
   <div class="card">
     <h2>👋 Entra como invitado</h2>
     <p class="small">Rápido, sin contraseña. Tus cosas se guardan solo en este celular.</p>
@@ -369,6 +376,7 @@ body.party .wrap{max-width:100%}
   <div class="who"><div class="face" id="hdrAvatar">🎤</div>
     <div style="min-width:0"><b id="hdrName">Artista</b><br><span class="pill" id="hdrPlan">Prueba gratis</span></div>
   </div>
+  <button class="iconbtn" id="btnOwnerGateApp" style="background:linear-gradient(135deg,#ffc233,#ff7a1a);color:#2a1a00;font-weight:900">👑 Soy el dueño</button>
   <button class="iconbtn" id="btnLogout">Cambiar usuario</button>
 </div></header>
 
@@ -985,11 +993,13 @@ body.party .wrap{max-width:100%}
   </div>
   <div class="card" id="ownerCard">
     <h2>👑 Centro de Ingresos del Dueño</h2>
-    <p class="small">Solo para Héctor, el creador. Tus ingresos como dueño van aparte de lo que ganen los usuarios. PIN fuerte que nunca se guarda en claro; datos locales de prueba hasta conectar pagos y servidor.</p>
+    <p class="small">Solo para Héctor, el creador. Tus ingresos como dueño van aparte de lo que ganen los usuarios. <b>Primera vez:</b> crea tu PIN fuerte de 6 a 8 números y repítelo; al guardarlo, el registro de dueño se cierra en este celular. El PIN nunca se guarda en claro y nunca lo mandes por chat.</p><p class="tiny" id="ownerClaimStatus"></p>
     <div id="ownerLock">
       <label for="ownerPin">PIN fuerte de dueño (6 a 8 números)</label>
       <input type="password" id="ownerPin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••••">
-      <div class="btnrow"><button class="btn gold" id="btnOwner">🔓 Entrar a mi centro de ingresos</button></div>
+      <label for="ownerPin2">Repite tu PIN (solo la primera vez, para crearlo)</label>
+      <input type="password" id="ownerPin2" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••••">
+      <div class="btnrow"><button class="btn gold" id="btnOwner">👑 Crear mi PIN de dueño y entrar</button></div>
       <p class="tiny" id="ownerMsg"></p>
     </div>
     <div id="ownerPanel" class="hidden"></div>
@@ -1163,7 +1173,7 @@ body.party .wrap{max-width:100%}
 </section>
 
 <footer>© 2026 Héctor Valencia. Todos los derechos reservados.<br>
-Mi Artista Virtual v2.6 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
+Mi Artista Virtual v2.7 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
 </div>
 
 <nav class="tabs"><div class="in">
@@ -1175,6 +1185,19 @@ Mi Artista Virtual v2.6 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
 </div></nav>
 </div>
 
+<div class="modal" id="ownerGateModal" role="dialog" aria-modal="true">
+  <div class="box">
+    <h2>👑 Soy el dueño</h2>
+    <p class="small">Solo para Héctor Valencia. Primera vez: crea tu PIN fuerte de <b>6 a 8 números</b> y repítelo. Después, con ese PIN entras a ingresos, pagos y precios. Nunca mandes tu PIN por chat.</p>
+    <label for="ownerGatePin">PIN de dueño (6 a 8 números)</label>
+    <input type="password" id="ownerGatePin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••••">
+    <label for="ownerGatePin2">Repite tu PIN (solo la primera vez)</label>
+    <input type="password" id="ownerGatePin2" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••••">
+    <p class="tiny" id="ownerGateMsg"></p>
+    <div class="btnrow"><button class="btn gold big" id="btnOwnerGateGo">👑 Entrar a mi panel de dueño</button></div>
+    <div class="btnrow"><button class="btn ghost" id="btnOwnerGateClose">Cerrar</button></div>
+  </div>
+</div>
 <div class="modal" id="videoModal" role="dialog" aria-modal="true">
   <div class="box">
     <h2>📱 Video vertical 9:16</h2>
@@ -3022,7 +3045,7 @@ const money=n=>"$"+Math.round(n).toLocaleString("es-MX");
 function ownerStats(){
   const c=ownerCenter(),profiles=Object.values(DB.profiles);
   const songs=profiles.reduce((a,p)=>a+(p.songs?p.songs.length:0),0);
-  const planPrices={Gratis:0,Vecino:49,Artista:119,Estudio:249,Negocio:299};
+  const planPrices=Object.fromEntries(PLANS.map(x=>[x.name,x.price]));
   const byPlan={};profiles.forEach(p=>byPlan[p.plan]=(byPlan[p.plan]||0)+1);
   const planes=profiles.reduce((a,p)=>a+(planPrices[p.plan]||0),0);
   const biz=profiles.filter(p=>p.bizKit).length;
@@ -3041,7 +3064,7 @@ function ownerStats(){
 }
 function ownerAlerts(){
   const c=ownerCenter(),out=[];
-  [["Vecino",49,1],["Artista",119,3],["Estudio",249,8],["Negocio",299,2]].forEach(([n,price,full])=>{
+  PLANS.filter(x=>x.price>0).map(x=>[x.name,x.price,x.credits.full||1]).forEach(([n,price,full])=>{
     const net=price-full*c.costSong-mpFee(price);
     if(net<0)out.push("⚠️ Plan "+n+": si el usuario usa todas sus "+full+" canciones, pierdes como "+money(-net)+" al mes con costo de "+money(c.costSong)+" por canción. Sube precio, baja canciones o abarata la generación.");
     else if(net<price*0.15)out.push("⚠️ Plan "+n+": margen bajito ("+money(net)+" si usa todo). Vigílalo, socio.");
@@ -4464,6 +4487,143 @@ async function mavLoginFacebook(){
 if($("btnFacebook"))$("btnFacebook").onclick=mavLoginFacebook;
 
 
+</script>
+
+<script>
+/* ===== v2.7 · 👑 Soy el dueño visible + registro PIN + precios =====
+   Causa raíz v2.6: el Centro de Ingresos existía pero estaba enterrado al
+   fondo de Planes, sin botón en entrada ni en la cuenta. Ahora: botón en
+   entrada y arriba, tarjeta de dueño al inicio de Planes, PIN 6-8 con
+   confirmación (hash, nunca en claro) y cierre en servidor vía
+   perfiles.es_admin cuando la sesión es el correo de Héctor y el esquema
+   lo permite. Sin tabla owner en el servidor (404) ni permiso anon
+   (42501 en configuracion): no se guarda hash de PIN en tablas legibles. */
+(function(){
+ const OWNER_EMAILS=["elthorvalencia@gmail.com","elthorvalencia@yahoo.com"];
+ const PRICE_KEYS=[["vecino","Plan Vecino"],["artista","Plan Artista"],["estudio","Plan Estudio"],["negocio","Plan Negocio"],["extra_cancion","Canción extra"],["extra_version","Versión extra"],["ocasion","Paquete de ocasiones"]];
+ function prices(){DB.ownerPrices=Object.assign({vecino:49,artista:119,estudio:249,negocio:299,extra_cancion:49,extra_version:19,ocasion:79},DB.ownerPrices||{});return DB.ownerPrices;}
+ function applyPrices(){
+  const pr=prices();
+  PLANS.forEach(pl=>{const k=pl.name.toLowerCase();if(pr[k]!=null)pl.price=+pr[k];});
+  if(typeof MAV_PAY_PRODUCTS!=="undefined")PRICE_KEYS.forEach(([k])=>{if(MAV_PAY_PRODUCTS[k])MAV_PAY_PRODUCTS[k].price=+pr[k];});
+  OC_PRODUCTS.forEach(row=>{const found=PRICE_KEYS.find(([k])=>k===row[0]);if(found)row[1]=found[1]+" $"+pr[row[0]]+(row[0].match(/vecino|artista|estudio|negocio/)?"/mes":"");});
+  document.querySelectorAll("[data-pay-product]").forEach(b=>{
+   const k=b.dataset.payProduct,labels={extra_cancion:"🎵 Canción extra",extra_version:"🔁 Versión extra",ocasion:"🎁 Ocasiones"};
+   if(labels[k])b.textContent=labels[k]+" · $"+pr[k];});
+ }
+ function claimText(){
+  const el=$("ownerClaimStatus");if(!el)return;
+  if(DB.ownerPinHash){el.textContent="🔒 Registro de dueño cerrado en este celular"+(DB.ownerClaim&&DB.ownerClaim.server==="reclamado-ahora"?" y reclamado en el servidor ✅":DB.ownerClaim&&DB.ownerClaim.server==="ya-reclamado-tu-cuenta"?" · tu cuenta ya era dueña en el servidor ✅":"")+". Entra con tu PIN.";}
+  else el.textContent="👑 Todavía no registras tu PIN de dueño en este celular. Créalo aquí abajo (6 a 8 números, dos veces).";
+  const btn=$("btnOwner");if(btn)btn.textContent=DB.ownerPinHash?"🔓 Entrar a mi centro de ingresos":"👑 Crear mi PIN de dueño y entrar";
+ }
+ async function serverClaim(){
+  try{
+   if(typeof mavSession!=="function"||typeof mavFetch!=="function")return "sin-servidor";
+   const ses=mavSession();if(!ses||!ses.user||!ses.access_token)return "sin-sesion";
+   const email=String(ses.user.email||"").toLowerCase();
+   if(!OWNER_EMAILS.includes(email))return "correo-distinto";
+   const uid=ses.user.id;
+   const mine=await mavFetch("/rest/v1/perfiles?select=id,es_admin&id=eq."+encodeURIComponent(uid),{method:"GET"});
+   if(mine.ok&&Array.isArray(mine.data)&&mine.data[0]&&mine.data[0].es_admin)return "ya-reclamado-tu-cuenta";
+   const any=await mavFetch("/rest/v1/perfiles?select=id&es_admin=eq.true&limit=1",{method:"GET"});
+   if(any.ok&&Array.isArray(any.data)&&any.data[0]&&any.data[0].id!==uid)return "reclamado-otra-cuenta";
+   const patch=await mavFetch("/rest/v1/perfiles?id=eq."+encodeURIComponent(uid),{method:"PATCH",
+    headers:{"Prefer":"return=representation"},body:JSON.stringify({es_admin:true})});
+   if(patch.ok&&Array.isArray(patch.data)&&patch.data[0]&&patch.data[0].es_admin)return "reclamado-ahora";
+   return "servidor-no-permitio";
+  }catch(e){return "sin-conexion";}
+ }
+ async function ownerTry(pin,pin2,msgEl){
+  const say=t=>{if(msgEl)msgEl.textContent=t;};
+  const now=Date.now();DB.ownerLock=DB.ownerLock||{fails:0,until:0};
+  if(DB.ownerLock.until>now){say("Panel bloqueado por intentos fallidos. Espera "+Math.ceil((DB.ownerLock.until-now)/60000)+" minuto(s) 🔒");return false;}
+  pin=String(pin||"").trim();pin2=String(pin2||"").trim();
+  if(!DB.ownerPinHash){
+   if(!/^\d{6,8}$/.test(pin)){say("Crea un PIN fuerte de 6 a 8 números 🔐");return false;}
+   if(pin!==pin2){say("Los PIN no coinciden. Escríbelo igual dos veces 🔐");return false;}
+   say("Revisando en el servidor que nadie haya reclamado el panel… 👑");
+   const server=await serverClaim();
+   if(server==="reclamado-otra-cuenta"){say("🔒 El panel de dueño ya está reclamado por otra cuenta en el servidor. No se creó ningún PIN.");return false;}
+   DB.ownerPinHash=await pinHash("dueno:"+pin);
+   DB.ownerClaim={at:new Date().toISOString(),server:server};
+   DB.ownerLock={fails:0,until:0};save();claimText();
+   say(server==="reclamado-ahora"?"✅ PIN creado y panel reclamado en el servidor. Registro cerrado, socio 👑":
+       server==="ya-reclamado-tu-cuenta"?"✅ Tu cuenta ya era la dueña en el servidor. PIN creado en este celular 👑":
+       server==="sin-sesion"?"✅ PIN creado en este celular. Para cerrar también en servidor, entra con tu correo en Planes → Servidor y vuelve aquí 👑":
+       "✅ PIN creado en este celular. El servidor no dejó cerrar el reclamo todavía; queda local y protegido con tu PIN 👑");
+  }else{
+   if(!/^\d{4,8}$/.test(pin)){say("Escribe tu PIN de dueño 🔐");return false;}
+   const h=await pinHash("dueno:"+pin);
+   if(DB.ownerPinHash!==h){
+    DB.ownerLock.fails=(DB.ownerLock.fails||0)+1;
+    if(DB.ownerLock.fails>=5){DB.ownerLock.until=now+5*60000;DB.ownerLock.fails=0;say("Demasiados intentos. Panel bloqueado 5 minutos 🔒");}
+    else say("Ese PIN no es. Te quedan "+(5-DB.ownerLock.fails)+" intentos 🔒");
+    save();return false;
+   }
+   DB.ownerLock={fails:0,until:0};save();
+  }
+  ownerUnlocked=true;
+  $("ownerLock").classList.add("hidden");$("ownerPanel").classList.remove("hidden");
+  renderOwner();toast("Bienvenido a tu centro de ingresos, dueño 👑");
+  return true;
+ }
+ function openOwner(){
+  if(DB.session&&me()){
+   showTab("planes");
+   setTimeout(()=>{const c=$("ownerCard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});
+    const i=$("ownerPin");if(i&&!ownerUnlocked)i.focus();},80);
+  }else{
+   claimText();$("ownerGateModal").classList.add("on");
+   setTimeout(()=>$("ownerGatePin").focus(),80);
+  }
+ }
+ // Tarjeta de dueño al principio de Planes (antes enterrada al fondo)
+ const planes=$("tab-planes"),card=$("ownerCard");
+ if(planes&&card)planes.insertBefore(card,planes.firstChild);
+ if(card)card.style.border="2px solid var(--gold)";
+ applyPrices();claimText();
+ const bl=$("btnOwnerGateLogin");if(bl)bl.onclick=openOwner;
+ const ba=$("btnOwnerGateApp");if(ba)ba.onclick=openOwner;
+ const bc=$("btnOwnerGateClose");if(bc)bc.onclick=()=>$("ownerGateModal").classList.remove("on");
+ const bg=$("btnOwnerGateGo");if(bg)bg.onclick=async()=>{
+  const ok=await ownerTry($("ownerGatePin").value,$("ownerGatePin2").value,$("ownerGateMsg"));
+  $("ownerGatePin").value="";$("ownerGatePin2").value="";
+  if(!ok)return;
+  $("ownerGateModal").classList.remove("on");
+  if(!DB.session||!me()){
+   let p=Object.values(DB.profiles).find(x=>x.type==="guest"&&x.name==="Héctor");
+   if(!p)p=newProfile("guest","Héctor",{});
+   enter(p);
+  }
+  showTab("planes");
+  setTimeout(()=>{const c=$("ownerCard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});},80);
+ };
+ const bo=$("btnOwner");if(bo)bo.onclick=async()=>{
+  const ok=await ownerTry($("ownerPin").value,$("ownerPin2")?$("ownerPin2").value:"",$("ownerMsg"));
+  $("ownerPin").value="";if($("ownerPin2"))$("ownerPin2").value="";
+  if(ok)claimText();
+ };
+ // Precios editables dentro del panel (ingresos y pagos ya existían)
+ const _renderOwner=renderOwner;
+ renderOwner=function(){
+  _renderOwner();applyPrices();
+  const panel=$("ownerPanel");if(!panel||$("ocPrices"))return;
+  const pr=prices(),box=document.createElement("div");box.id="ocPrices";
+  box.innerHTML="<h3>💎 Precios de planes y extras (solo tú los cambias)</h3>"+
+   PRICE_KEYS.map(([k,label])=>'<label for="ocPrice_'+k+'">'+label+' ($ MXN)</label><input type="number" min="0" id="ocPrice_'+k+'" value="'+pr[k]+'">').join("")+
+   '<p class="tiny" id="ocPriceMsg">Precios justos para la zona, socio: que no pierdas con el costo de generación. Se guardan en este celular; para publicarlos a todos se actualiza la configuración de la app.</p>'+
+   '<div class="btnrow"><button class="btn gold" id="btnOcPrices">💾 Guardar precios</button></div>';
+  panel.insertBefore(box,panel.children[2]||null);
+  $("btnOcPrices").onclick=()=>{
+   const next={};let bad=false;
+   PRICE_KEYS.forEach(([k])=>{const v=Math.round(+$("ocPrice_"+k).value);if(!(v>=0&&v<=100000))bad=true;next[k]=v;});
+   if(bad){$("ocPriceMsg").textContent="Revisa los precios: números de $0 en adelante 💎";return;}
+   DB.ownerPrices=next;save();applyPrices();refreshPlans();renderOwner();
+   toast("Precios guardados, dueño 💎");
+  };
+ };
+})();
 </script>
 <script>
 /* Instalable + aviso de actualización · © 2026 Héctor Valencia */
