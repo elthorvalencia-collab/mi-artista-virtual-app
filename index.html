@@ -1162,7 +1162,7 @@ body.party .wrap{max-width:100%}
 </section>
 
 <footer>© 2026 Héctor Valencia. Todos los derechos reservados.<br>
-Mi Artista Virtual v2.4 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
+Mi Artista Virtual v2.5 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
 </div>
 
 <nav class="tabs"><div class="in">
@@ -1867,7 +1867,7 @@ const MAV_PAY_PRODUCTS={vecino:{name:"Plan Vecino",price:49,per:"/mes"},artista:
 /* Servidor real creado. La llave publishable es pública por diseño y la
    seguridad la pone RLS; la service_role jamás va en la app. La
    sincronización es opcional, local-primero y requiere cuenta + permiso. */
-const MAV_SERVIDOR={activo:true,sincronizacionDisponible:true,url:"https://xxyaknodvkiozurrasly.supabase.co",anonKey:"sb_publishable_dReeUZHfZUyIDVQouZE31g_L2QsrmLS",estado:"servidor creado y esquema aplicado; la app verifica la API en vivo"};
+const MAV_SERVIDOR={activo:true,sincronizacionDisponible:true,url:"https://xxyaknodvkiozurrasly.supabase.co",anonKey:"sb_publishable_dReeUZHfZUyIDVQouZE31g_L2QsrmLS",estado:"servidor conectado; la app verifica configuracion y v_canciones_publicas en vivo"};
 /* Google real en producción; client_id público. Facebook sigue en registro. */
 const MAV_ACCESOS={googleClientId:"699531172856-g0b7irmtdqvh5uu0q6su9hh4cogrbp50.apps.googleusercontent.com",facebookAppId:""};
 function validPayUrl(url){
@@ -4156,7 +4156,7 @@ function mavUpdateServerUI(){
  const p=me(),ses=mavSession();
  const labels={
   checking:"🟡 <b>Servidor creado</b> · revisando conexión…",
-  tables:"🟡 <b>Servidor creado y esquema aplicado.</b> La API aún no reconoce las tablas; tu app sigue local y completa, nada se pierde.",
+  tables:"🟡 <b>Servidor creado.</b> La API aún no reconoce las tablas; tu app sigue local y completa, nada se pierde.",
   ready:"🟢 <b>Servidor conectado.</b> Respaldo opcional listo con tu cuenta; invitado sigue intacto.",
   offline:"🔴 <b>Sin conexión con el servidor.</b> Tu app sigue local y completa en este celular."
  };
@@ -4170,14 +4170,24 @@ function mavUpdateServerUI(){
  if(outBtn)outBtn.disabled=!(ses&&ses.user);
 }
 async function mavProbeServer(){
+ /* v2.5: tablas reales del proyecto: configuracion + v_canciones_publicas.
+    Sin sesión, PostgREST responde 401/42501 (permiso denegado) cuando la
+    tabla SÍ existe; 404/PGRST205 solo si no existe. Verde solo si la API
+    responde de verdad reconociendo ambas. */
  try{
-  const r=await mavFetch("/rest/v1/config_app?select=clave,valor",{method:"GET"});
-  if(r.ok&&Array.isArray(r.data)){
-   mavServerState={phase:"ready",tables:true,config:Object.fromEntries(r.data.map(x=>[x.clave,x.valor])),error:""};
-  }else if(r.status===404||pub.status===404||(r.data&&r.data.code==="PGRST205")||(pub.data&&pub.data.code==="PGRST205")){
+  const [cfg,pub]=await Promise.all([
+   mavFetch("/rest/v1/configuracion?select=clave,valor",{method:"GET"}),
+   mavFetch("/rest/v1/v_canciones_publicas?select=id,titulo&limit=1",{method:"GET"})
+  ]);
+  const existe=r=>r.ok||(r.status===401&&r.data&&r.data.code==="42501");
+  const falta=r=>r.status===404||(r.data&&r.data.code==="PGRST205");
+  if(existe(cfg)&&existe(pub)){
+   mavServerState={phase:"ready",tables:true,
+    config:(cfg.ok&&Array.isArray(cfg.data))?Object.fromEntries(cfg.data.map(x=>[x.clave,x.valor])):null,error:""};
+  }else if(falta(cfg)||falta(pub)){
    mavServerState={phase:"tables",tables:false,config:null,error:"tablas pendientes"};
   }else{
-   mavServerState={phase:"offline",tables:false,config:null,error:"respuesta "+r.status};
+   mavServerState={phase:"offline",tables:false,config:null,error:"respuesta "+cfg.status+"/"+pub.status};
   }
  }catch(e){mavServerState={phase:"offline",tables:false,config:null,error:String(e&&e.message||e)};}
  mavUpdateServerUI();return mavServerState;
@@ -4204,7 +4214,7 @@ async function mavSyncNow(manual){
  try{
   if(mavServerState.phase==="checking")await mavProbeServer();
   if(!mavServerState.tables){
-   mavServerMsg(mavServerState.phase==="tables"?"Servidor creado y esquema aplicado; la API aún no reconoce las tablas. Tu copia local está segura y se sincronizará en cuanto responda.":"Sin conexión por ahora. Tu copia local está segura; inténtalo cuando vuelva internet.");
+   mavServerMsg(mavServerState.phase==="tables"?"El servidor aún no reconoce las tablas. Tu copia local está segura y se sincronizará en cuanto responda.":"Sin conexión por ahora. Tu copia local está segura; inténtalo cuando vuelva internet.");
    return false;
   }
   mavServerMsg("Sincronizando tu respaldo… ☁️");
@@ -4216,24 +4226,18 @@ async function mavSyncNow(manual){
   const artistId=artistRows&&artistRows[0]?artistRows[0].id:null;
   if((p.songs||[]).length){
    await mavUpsert("canciones",p.songs.map(song=>({dueno_id:uid,artista_id:artistId,cliente_uuid:song.clienteUuid,
-    titulo:song.title||"Sin título",genero:song.genre||"",ocasion:song.occasion||"",letra:song.lyrics||"",
-    dedicatoria:"",estado:"borrador",huella:song.hash||song.cert||"",es_duo:!!song.duo})),
+    titulo:song.title||"Sin título",genero:song.genre||"",letra:song.lyrics||"",
+    estado:"borrador",es_publica:false,idioma:"es"})),
     "dueno_id,cliente_uuid");
   }
-  if(p.voice&&(p.voice.active||p.voice.date)){
-   const sc=p.voice.scopes||{};
-   await mavUpsert("permisos_voz",[{dueno_id:uid,cliente_uuid:p.voice.clienteUuid,
-    alcance_privado:sc.privado!==false,alcance_publicar:!!sc.publicar,alcance_vender:!!sc.vender,alcance_duos:!!sc.duos,
-    declaracion:"Permiso registrado en Mi Artista Virtual el "+(p.voice.date||today())+". Solo voz propia o con permiso claro.",
-    activo:!!p.voice.active}],"dueno_id,cliente_uuid");
-  }
-  const pull=await mavFetch("/rest/v1/canciones?select=cliente_uuid,titulo,genero,ocasion,letra,huella,es_duo,creado_en&dueno_id=eq."+encodeURIComponent(uid)+"&order=creado_en.desc&limit=200",{method:"GET"});
+  /* La declaración de permiso de voz queda guardada en este celular; el esquema real no trae tabla de permisos. */
+  const pull=await mavFetch("/rest/v1/canciones?select=cliente_uuid,titulo,genero,letra,estado,es_publica,idioma,creado_en&dueno_id=eq."+encodeURIComponent(uid)+"&order=creado_en.desc&limit=200",{method:"GET"});
   if(pull.ok&&Array.isArray(pull.data)){
    const known=new Set((p.songs||[]).map(x=>x.clienteUuid));
    pull.data.filter(x=>x.cliente_uuid&&!known.has(x.cliente_uuid)).forEach(x=>{
-    p.songs.push({id:uid(),clienteUuid:x.cliente_uuid,title:x.titulo||"Sin título",genre:x.genero||"Pop",mood:"",occasion:x.ocasion||"",
+    p.songs.push({id:uid(),clienteUuid:x.cliente_uuid,title:x.titulo||"Sin título",genre:x.genero||"Pop",mood:"",occasion:"",
      lyrics:x.letra||"",chords:[],tempo:90,key:0,artist:p.artist.name||"Mi Artista",date:(x.creado_en||today()).slice(0,10),
-     fav:false,duo:x.es_duo?"Dúo":"",permit:"Respaldo del servidor",cert:x.huella||"",hash:x.huella||""});
+     fav:false,duo:"",permit:"Respaldo del servidor",cert:"",hash:""});
    });
   }
   p.serverLastSync=new Date().toISOString();save();
