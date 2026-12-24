@@ -346,14 +346,16 @@ body.party .wrap{max-width:100%}
   </div>
 
   <div class="card">
-    <h2>🌐 Google y Facebook</h2>
-    <p class="small">Google y Facebook están en registro a nombre de Héctor Valencia. Por ahora entra como invitado o con tu PIN; en cuanto queden aprobados, estos botones se encienden sin que tengas que hacer nada. No fingimos que ya funcionan.</p>
-    <p class="small">Al entrar con Google o Facebook solo usaremos tu nombre, tu correo y tu foto para crear tu perfil en la app. No publicaremos nada por ti y no vendemos tus datos. Puedes borrar tus datos cuando quieras.</p>
+    <h2>🌐 Entrar con Google</h2>
+    <p class="small"><b>Google ya está encendido</b> y registrado a nombre de Héctor Valencia. Toca el botón oficial, elige tu cuenta y tu perfil queda separado de los demás en este celular.</p>
+    <p class="small">Solo usaremos tu nombre, tu correo y tu foto para crear tu perfil en la app. No publicaremos nada por ti y no vendemos tus datos. Puedes borrar tus datos cuando quieras. Facebook sigue en registro, sin fingir que ya funciona.</p>
     <p class="small"><a href="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/privacidad.html" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:800">Privacidad</a> · <a href="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/terminos.html" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:800">Términos</a> · <a href="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/eliminacion-datos.html" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:800">Eliminar mis datos</a></p>
+    <div id="googleBox" style="display:flex;justify-content:center;min-height:44px;margin:12px 0"></div>
     <div class="btnrow">
-      <button class="btn ghost" disabled>Entrar con Google · en registro</button>
+      <button class="btn" id="btnGoogle" type="button">Entrar con Google</button>
       <button class="btn ghost" disabled>Entrar con Facebook · en registro</button>
     </div>
+    <p class="tiny" id="googleMsg" role="status"></p>
     <div class="notice info">🛡️ <b>Sello de confianza:</b> solo tu voz y tu cara, o las de otra persona con su permiso claro. Nada de imitar artistas famosos ni a nadie sin permiso.</div>
     <p class="tiny" id="loginMsg"></p>
   </div>
@@ -1160,7 +1162,7 @@ body.party .wrap{max-width:100%}
 </section>
 
 <footer>© 2026 Héctor Valencia. Todos los derechos reservados.<br>
-Mi Artista Virtual v2.3 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
+Mi Artista Virtual v2.4 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
 </div>
 
 <nav class="tabs"><div class="in">
@@ -1865,9 +1867,9 @@ const MAV_PAY_PRODUCTS={vecino:{name:"Plan Vecino",price:49,per:"/mes"},artista:
 /* Servidor real creado. La llave publishable es pública por diseño y la
    seguridad la pone RLS; la service_role jamás va en la app. La
    sincronización es opcional, local-primero y requiere cuenta + permiso. */
-const MAV_SERVIDOR={activo:true,sincronizacionDisponible:true,url:"https://xxyaknodvkiozurrasly.supabase.co",anonKey:"sb_publishable_dReeUZHfZUyIDVQouZE31g_L2QsrmLS",estado:"servidor creado; verificando tablas"};
-/* Google/Facebook: IDs vacíos hasta el registro real. Botones «en registro». */
-const MAV_ACCESOS={googleClientId:"",facebookAppId:""};
+const MAV_SERVIDOR={activo:true,sincronizacionDisponible:true,url:"https://xxyaknodvkiozurrasly.supabase.co",anonKey:"sb_publishable_dReeUZHfZUyIDVQouZE31g_L2QsrmLS",estado:"servidor creado y esquema aplicado; la app verifica la API en vivo"};
+/* Google real en producción; client_id público. Facebook sigue en registro. */
+const MAV_ACCESOS={googleClientId:"699531172856-g0b7irmtdqvh5uu0q6su9hh4cogrbp50.apps.googleusercontent.com",facebookAppId:""};
 function validPayUrl(url){
   try{
     const u=new URL(String(url||"").trim());
@@ -1978,7 +1980,8 @@ $("btnDeleteData").onclick=()=>{const p=me();if(!p)return;
 function showApp(){
   const p=me();if(!p)return;
   $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");
-  $("hdrAvatar").textContent=p.avatar||"🎤";
+  if(p.photo){$("hdrAvatar").innerHTML='<img src="'+String(p.photo).replace(/"/g,"")+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';}
+  else $("hdrAvatar").textContent=p.avatar||"🎤";
   $("hdrName").textContent=p.name+(p.type==="whatsapp"&&p.phoneLast4?" ····"+p.phoneLast4:"");
   songGenre=p.artist.genre||"Banda";setTempoForGenre(songGenre);
   refreshArtistUI();refreshSongGenre();refreshReto();refreshVoice();
@@ -4153,7 +4156,7 @@ function mavUpdateServerUI(){
  const p=me(),ses=mavSession();
  const labels={
   checking:"🟡 <b>Servidor creado</b> · revisando conexión…",
-  tables:"🟡 <b>Servidor creado, activando tablas.</b> Tu app sigue local y completa; nada se pierde.",
+  tables:"🟡 <b>Servidor creado y esquema aplicado.</b> La API aún no reconoce las tablas; tu app sigue local y completa, nada se pierde.",
   ready:"🟢 <b>Servidor conectado.</b> Respaldo opcional listo con tu cuenta; invitado sigue intacto.",
   offline:"🔴 <b>Sin conexión con el servidor.</b> Tu app sigue local y completa en este celular."
  };
@@ -4171,7 +4174,7 @@ async function mavProbeServer(){
   const r=await mavFetch("/rest/v1/config_app?select=clave,valor",{method:"GET"});
   if(r.ok&&Array.isArray(r.data)){
    mavServerState={phase:"ready",tables:true,config:Object.fromEntries(r.data.map(x=>[x.clave,x.valor])),error:""};
-  }else if(r.status===404||(r.data&&r.data.code==="PGRST205")){
+  }else if(r.status===404||pub.status===404||(r.data&&r.data.code==="PGRST205")||(pub.data&&pub.data.code==="PGRST205")){
    mavServerState={phase:"tables",tables:false,config:null,error:"tablas pendientes"};
   }else{
    mavServerState={phase:"offline",tables:false,config:null,error:"respuesta "+r.status};
@@ -4201,7 +4204,7 @@ async function mavSyncNow(manual){
  try{
   if(mavServerState.phase==="checking")await mavProbeServer();
   if(!mavServerState.tables){
-   mavServerMsg(mavServerState.phase==="tables"?"Servidor creado, activando tablas. Tu copia local está segura y se sincronizará cuando estén listas.":"Sin conexión por ahora. Tu copia local está segura; inténtalo cuando vuelva internet.");
+   mavServerMsg(mavServerState.phase==="tables"?"Servidor creado y esquema aplicado; la API aún no reconoce las tablas. Tu copia local está segura y se sincronizará en cuanto responda.":"Sin conexión por ahora. Tu copia local está segura; inténtalo cuando vuelva internet.");
    return false;
   }
   mavServerMsg("Sincronizando tu respaldo… ☁️");
@@ -4288,6 +4291,108 @@ if($("btnServerLogout"))$("btnServerLogout").onclick=async()=>{
 };
 window.addEventListener("online",()=>{mavProbeServer().then(()=>mavScheduleSync());});
 mavUpdateServerUI();mavProbeServer();
+
+
+/* ===== v2.4 · Entrar con Google real (Google Identity Services) =====
+   Proyecto Google mi-artista-virtual en producción. Solo client_id público;
+   ningún secreto en la app. El perfil Google queda separado en este celular,
+   igual que invitado/PIN/WhatsApp. Facebook sigue en registro honesto. */
+const MAV_GOOGLE_WEB_URL="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/";
+function mavGoogleMsg(t){const el=$("googleMsg");if(el)el.textContent=t||"";}
+function mavInWebView(){return location.protocol==="file:"||/;\s*wv\)/.test(navigator.userAgent||"");}
+function mavLoadScriptOnce(src,id){
+  return new Promise((resolve,reject)=>{
+    const old=document.getElementById(id);
+    if(old){if(window.google&&google.accounts&&google.accounts.id)resolve();else{old.addEventListener("load",resolve,{once:true});old.addEventListener("error",reject,{once:true});}return;}
+    const sc=document.createElement("script");sc.src=src;sc.id=id;sc.async=true;sc.defer=true;
+    sc.onload=resolve;sc.onerror=()=>reject(new Error("google-load"));
+    document.head.appendChild(sc);
+  });
+}
+function mavDecodeJwtPayload(jwt){
+  try{
+    const part=String(jwt||"").split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    const padded=part+"=".repeat((4-part.length%4)%4);
+    return JSON.parse(decodeURIComponent(escape(atob(padded))));
+  }catch(e){return {};}
+}
+async function mavHashText(text){
+  try{
+    const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }catch(e){
+    let h=0;for(const c of text)h=((h<<5)-h+c.charCodeAt(0))|0;
+    return Math.abs(h).toString(16).padStart(8,"0");
+  }
+}
+async function mavHandleGoogleCredential(resp){
+  const info=mavDecodeJwtPayload(resp&&resp.credential);
+  const now=Math.floor(Date.now()/1000);
+  const issOk=info.iss==="accounts.google.com"||info.iss==="https://accounts.google.com";
+  if(!info.sub||info.aud!==MAV_ACCESOS.googleClientId||!issOk||(info.exp&&info.exp<now)){
+    mavGoogleMsg("Google no confirmó tu cuenta. Inténtalo otra vez o entra con PIN.");
+    toast("🌐 Google no confirmó tu cuenta.");return;
+  }
+  const id="google:"+(await mavHashText("mav-google:"+String(info.sub))).slice(0,32);
+  let p=DB.profiles[id];
+  const name=String(info.name||"Vecino Google").slice(0,80);
+  if(!p){
+    p=newProfile("google",name,{avatar:"🌐",email:String(info.email||""),photo:String(info.picture||"")});
+    /* newProfile genera id propio; se mueve al id estable de Google */
+    delete DB.profiles[p.id];p.id=id;DB.profiles[id]=p;
+  }else{
+    p.type="google";p.name=name;p.email=String(info.email||p.email||"");p.photo=String(info.picture||p.photo||"");
+  }
+  mavGoogleMsg("✅ Entraste con Google. Tu perfil quedó separado en este celular.");
+  enter(p);
+}
+let mavGoogleReady=false;
+async function mavInitGoogle(showPrompt){
+  if(!MAV_ACCESOS.googleClientId)return false;
+  if(mavInWebView()){
+    const box=$("googleBox");
+    if(box)box.innerHTML='<a class="btn cyan" href="'+MAV_GOOGLE_WEB_URL+'" target="_blank" rel="noopener">Abrir versión web segura para Google</a>';
+    mavGoogleMsg("Google no permite entrar dentro del APK. Abre la versión web segura o usa PIN/WhatsApp aquí.");
+    return false;
+  }
+  try{
+    await mavLoadScriptOnce("https://accounts.google.com/gsi/client","google-gsi");
+    if(!window.google||!google.accounts||!google.accounts.id)throw new Error("google-missing");
+    if(!mavGoogleReady){
+      google.accounts.id.initialize({
+        client_id:MAV_ACCESOS.googleClientId,
+        callback:mavHandleGoogleCredential,
+        auto_select:false,
+        cancel_on_tap_outside:true,
+        itp_support:true
+      });
+      const box=$("googleBox");
+      if(box){
+        box.innerHTML="";
+        google.accounts.id.renderButton(box,{
+          type:"standard",theme:"outline",size:"large",text:"continue_with",
+          shape:"pill",logo_alignment:"left",locale:"es",
+          width:Math.min(320,Math.max(240,(box.clientWidth||300)))
+        });
+      }
+      mavGoogleReady=true;
+    }
+    if(showPrompt){
+      mavGoogleMsg("Elige tu cuenta de Google para entrar.");
+      google.accounts.id.prompt(notification=>{
+        if(notification&&(notification.isNotDisplayed&&notification.isNotDisplayed()||notification.isSkippedMoment&&notification.isSkippedMoment())){
+          mavGoogleMsg("Toca el botón oficial de Google de arriba para elegir tu cuenta.");
+        }
+      });
+    }
+    return true;
+  }catch(e){
+    mavGoogleMsg("No se pudo cargar Google ahorita. Revisa tu internet o entra con PIN.");
+    return false;
+  }
+}
+if($("btnGoogle"))$("btnGoogle").onclick=()=>mavInitGoogle(true);
+mavInitGoogle(false);
 
 </script>
 <script>
