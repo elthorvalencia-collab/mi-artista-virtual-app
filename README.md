@@ -5,11 +5,11 @@ historia, serenatas, dúos, gira por Tampico y tu propio escenario.
 
 - **App en vivo:** https://elthorvalencia-collab.github.io/mi-artista-virtual-app/
 - **Descarga (Android/iPhone):** https://elthorvalencia-collab.github.io/mi-artista-virtual-app/descarga.html
-- **APK Android v2.2:** https://github.com/elthorvalencia-collab/mi-artista-virtual-app/releases/download/v2.1/mi-artista-virtual.apk
+- **APK Android v2.3:** https://github.com/elthorvalencia-collab/mi-artista-virtual-app/releases/download/v2.1/mi-artista-virtual.apk
 
 © 2026 Héctor Valencia, Tampico, Tamaulipas, México. Todos los derechos reservados.
 
-Estado honesto v2.2: pagos preparados (botones usan enlace oficial de Mercado Pago/Stripe si está configurado; sin enlace, prueba sin cobrar; CLABE solo últimos 4), servidor con esquema listo pero proyecto pendiente por límite gratuito de 2 proyectos y sincronización apagada, Google/Facebook en registro, y kit de lanzamiento en la app para copiar/compartir sin enviar a nadie. La voz cantada
+Estado honesto v2.3: pagos preparados (botones usan enlace oficial de Mercado Pago/Stripe si está configurado; sin enlace, prueba sin cobrar; CLABE solo últimos 4), servidor real creado y conectado con llave publishable pública, sincronización opcional local-primero con cuenta y permiso del usuario (si las tablas aún se están activando, la app lo dice y sigue local), Google/Facebook en registro, y kit de lanzamiento en la app para copiar/compartir sin enviar a nadie. La voz cantada
 con IA real aún no está encendida (letra y base demo locales). Solo voz/cara
 propia o con permiso claro registrado. Crédito bonito y discreto: autor,
 artista virtual original, producción asistida por IA, voz autorizada.

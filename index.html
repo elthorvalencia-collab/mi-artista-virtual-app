@@ -45,7 +45,7 @@ p{color:var(--muted);line-height:1.5}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .btnrow .btn{flex:1 1 150px}
 label{display:block;font-weight:700;margin:14px 0 6px}
-input[type=text],input[type=tel],input[type=password],select,textarea{width:100%;padding:14px;border-radius:14px;
+input[type=text],input[type=tel],input[type=email],input[type=password],select,textarea{width:100%;padding:14px;border-radius:14px;
   border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:var(--text)}
 textarea{min-height:96px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--cyan);border-color:transparent}
@@ -884,12 +884,26 @@ body.party .wrap{max-width:100%}
     <p class="tiny" id="extraMsg"></p>
   </div>
   <div class="card" id="serverCard">
-    <h2>🖥️ Estado del servidor · honesto</h2>
-    <p class="small">✅ <b>Esquema listo:</b> 15 tablas con seguridad por usuario (perfiles, canciones, permisos de voz, salas, votos, ranking, radio, pedidos y pagos solo del servidor).<br>
-    ⏳ <b>Proyecto pendiente:</b> la cuenta gratuita ya tiene 2 proyectos activos y el plan gratuito no permite un tercero todavía.<br>
-    🔕 <b>Sincronización apagada:</b> no hay URL ni llaves inventadas; la configuración viene preparada y desactivada.<br>
-    📱 <b>Modo local intacto:</b> todo sigue guardado en tu celular, como invitado o con PIN, sin perder nada.</p>
-    <p class="tiny">Cuando se encienda, tus canciones se podrán respaldar y usar en otro celular. Hasta entonces, usa «Respaldo seguro» para guardar tu copia.</p>
+    <h2>🖥️ Servidor y respaldo · opcional</h2>
+    <p class="small" id="serverStatus">🟡 <b>Servidor creado</b> · revisando conexión…</p>
+    <p class="small">📱 <b>Local primero:</b> como invitado o con PIN todo sigue en tu celular. La sincronización solo sube tu perfil, artista, canciones y declaración de permiso si tú la enciendes y entras con tu cuenta. Nunca sube tu PIN ni tu contraseña.</p>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:800"><input type="checkbox" id="serverSyncOptIn" style="width:24px;height:24px;flex:0 0 auto"> Quiero respaldar y sincronizar mis datos con mi cuenta</label>
+    <div id="serverAuthBox">
+      <label for="serverEmail">Correo de tu cuenta</label>
+      <input type="email" id="serverEmail" autocomplete="email" placeholder="tu@correo.com">
+      <label for="serverPassword">Contraseña de tu cuenta</label>
+      <input type="password" id="serverPassword" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+      <div class="btnrow">
+        <button class="btn cyan" id="btnServerLogin">🔐 Entrar y sincronizar</button>
+        <button class="btn ghost" id="btnServerSignup">Crear cuenta</button>
+      </div>
+    </div>
+    <p class="small" id="serverAccount"></p>
+    <div class="btnrow">
+      <button class="btn gold" id="btnServerSync">☁️ Sincronizar ahora</button>
+      <button class="btn ghost" id="btnServerLogout">Salir de la cuenta</button>
+    </div>
+    <p class="tiny" id="serverMsg">Sin cuenta no pasa nada: la app sigue completa en este celular.</p>
   </div>
   <div class="card">
     <h2>🛍️ Tienda de tu artista</h2>
@@ -1146,7 +1160,7 @@ body.party .wrap{max-width:100%}
 </section>
 
 <footer>© 2026 Héctor Valencia. Todos los derechos reservados.<br>
-Mi Artista Virtual v2.2 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
+Mi Artista Virtual v2.3 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
 </div>
 
 <nav class="tabs"><div class="in">
@@ -1848,10 +1862,10 @@ $("btnCertPng").onclick=()=>{if(!certSong)return;const a=document.createElement(
    Centro del Dueño viven solo en su celular. Sin enlace = prueba sin cobrar. */
 const MAV_PAY_PUBLIC={vecino:"",artista:"",estudio:"",negocio:"",extra_cancion:"",extra_version:"",ocasion:""};
 const MAV_PAY_PRODUCTS={vecino:{name:"Plan Vecino",price:49,per:"/mes"},artista:{name:"Plan Artista",price:119,per:"/mes"},estudio:{name:"Plan Estudio",price:249,per:"/mes"},negocio:{name:"Plan Negocio",price:299,per:"/mes"},extra_cancion:{name:"Canción extra",price:49,per:""},extra_version:{name:"Versión extra",price:19,per:""},ocasion:{name:"Paquete de ocasiones",price:79,per:""}};
-/* Servidor preparado y DESACTIVADO: sin URL ni llaves inventadas.
-   Cuando exista el proyecto, aquí va la URL y la llave publishable/anon
-   (pública por diseño); la service_role jamás va en la app. */
-const MAV_SERVIDOR={activo:false,sincronizacionActiva:false,url:"",anonKey:"",estado:"esquema listo; proyecto pendiente por límite gratuito de 2 proyectos activos"};
+/* Servidor real creado. La llave publishable es pública por diseño y la
+   seguridad la pone RLS; la service_role jamás va en la app. La
+   sincronización es opcional, local-primero y requiere cuenta + permiso. */
+const MAV_SERVIDOR={activo:true,sincronizacionDisponible:true,url:"https://xxyaknodvkiozurrasly.supabase.co",anonKey:"sb_publishable_dReeUZHfZUyIDVQouZE31g_L2QsrmLS",estado:"servidor creado; verificando tablas"};
 /* Google/Facebook: IDs vacíos hasta el registro real. Botones «en registro». */
 const MAV_ACCESOS={googleClientId:"",facebookAppId:""};
 function validPayUrl(url){
@@ -3089,7 +3103,7 @@ function renderOwner(){
    7) Avísale a Muse «ya pegué los enlaces» (sin contraseñas ni CLABE) para publicarlos para todos y conectar la confirmación automática cuando haya servidor.</p>
    <p class="small">💵 <b>Neto estimado por venta</b> (Mercado Pago al instante, con IVA sobre la comisión): ${[19,49,79,119,249,299].map(x=>"$"+x+" → te quedan ~$"+mpNet(x).toFixed(2)).join(" · ")}. En $19 la cuota fija pesa: conviene paquete o solo dentro de planes.</p>
    <h3>🖥️ Servidor · estado honesto</h3>
-   <p class="small">Esquema listo (15 tablas con seguridad por usuario). Proyecto pendiente: la cuenta gratuita ya tiene 2 proyectos activos y no permite un tercero. Sincronización apagada, sin URL ni llaves inventadas; modo local intacto. Opciones tuyas: pausar un proyecto que ya no uses, crear otra organización/cuenta gratuita para esta app, o plan Pro (cuesta, no se hizo). Pagos con confirmación automática llegan con el servidor; mientras, cobro manual controlado revisando quién pagó.</p>
+   <p class="small">Servidor real creado y conectado en la app con llave publishable pública; sincronización opcional local-primero con cuenta del usuario. Si las tablas aún no están aplicadas, la app dice «servidor creado, activando tablas» y sigue local sin romperse. Pagos con confirmación automática requieren webhook seguro; mientras, cobro manual controlado revisando quién pagó.</p>
    <h3>🏦 Tu cuenta para recibir dinero</h3>
    <p class="small">Por seguridad, aquí <b>nunca se guarda tu CLABE completa</b>: solo banco, titular y últimos 4 dígitos. La captura real se hace en la página segura de <b>Mercado Pago, Stripe o Play Store</b>, que son quienes te depositan.</p>
    <p class="small">${c.pay.clabeLast4?`Cuenta registrada: <b>${esc(c.pay.bank)}</b> · ${esc(c.pay.holder)} · CLABE ••••${esc(c.pay.clabeLast4)} ✅`:"Sin cuenta registrada todavía 🏦"}</p>
@@ -4111,6 +4125,169 @@ function platformLabelReminder(){
    "en YouTube, TikTok e Instagram etiqueta el contenido realista generado con IA. "+
    "Nunca presentar al artista virtual como persona real ni ocultar la ayuda IA para engañar.";
 }
+
+
+/* ===== v2.3 · Servidor real opcional, local-primero ===== */
+const MAV_SYNC_SESSION_KEY="mav_supabase_session_v1";
+let mavServerState={phase:"checking",tables:false,config:null,error:""};
+let mavSyncBusy=false,mavSyncTimer=null;
+function mavUuid(){try{if(crypto.randomUUID)return crypto.randomUUID();}catch(e){}
+ return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0,v=c==="x"?r:(r&0x3|0x8);return v.toString(16);});}
+function mavSession(){try{return JSON.parse(localStorage.getItem(MAV_SYNC_SESSION_KEY)||"null");}catch(e){return null;}}
+function mavSaveSession(x){try{if(x)localStorage.setItem(MAV_SYNC_SESSION_KEY,JSON.stringify(x));else localStorage.removeItem(MAV_SYNC_SESSION_KEY);}catch(e){}}
+async function mavFetch(path,opts){
+ opts=opts||{};const ctl=("AbortController" in window)?new AbortController():null;
+ const timer=ctl?setTimeout(()=>ctl.abort(),12000):null;
+ try{
+  const ses=mavSession();
+  const headers=Object.assign({"apikey":MAV_SERVIDOR.anonKey,"Content-Type":"application/json"},
+   ses&&ses.access_token?{"Authorization":"Bearer "+ses.access_token}:{"Authorization":"Bearer "+MAV_SERVIDOR.anonKey},opts.headers||{});
+  const res=await fetch(MAV_SERVIDOR.url+path,Object.assign({},opts,{headers,signal:ctl?ctl.signal:undefined}));
+  const text=await res.text();let data=null;try{data=text?JSON.parse(text):null;}catch(e){data=text;}
+  return {ok:res.ok,status:res.status,data};
+ }finally{if(timer)clearTimeout(timer);}
+}
+function mavServerMsg(t){const el=$("serverMsg");if(el)el.textContent=t;}
+function mavUpdateServerUI(){
+ const st=$("serverStatus");if(!st)return;
+ const p=me(),ses=mavSession();
+ const labels={
+  checking:"🟡 <b>Servidor creado</b> · revisando conexión…",
+  tables:"🟡 <b>Servidor creado, activando tablas.</b> Tu app sigue local y completa; nada se pierde.",
+  ready:"🟢 <b>Servidor conectado.</b> Respaldo opcional listo con tu cuenta; invitado sigue intacto.",
+  offline:"🔴 <b>Sin conexión con el servidor.</b> Tu app sigue local y completa en este celular."
+ };
+ st.innerHTML=labels[mavServerState.phase]||labels.checking;
+ const opt=$("serverSyncOptIn");if(opt)opt.checked=!!(p&&p.serverSync);
+ const acc=$("serverAccount");
+ if(acc)acc.innerHTML=ses&&ses.user?("Cuenta conectada: <b>"+esc(ses.user.email||"tu cuenta")+"</b>"+(p&&p.serverLastSync?" · última sincronización "+esc(new Date(p.serverLastSync).toLocaleString("es-MX")):"")):"Sin cuenta del servidor conectada.";
+ const auth=$("serverAuthBox");if(auth)auth.classList.toggle("hidden",!!(ses&&ses.user));
+ const syncBtn=$("btnServerSync"),outBtn=$("btnServerLogout");
+ if(syncBtn)syncBtn.disabled=!(ses&&ses.user&&p&&p.serverSync);
+ if(outBtn)outBtn.disabled=!(ses&&ses.user);
+}
+async function mavProbeServer(){
+ try{
+  const r=await mavFetch("/rest/v1/config_app?select=clave,valor",{method:"GET"});
+  if(r.ok&&Array.isArray(r.data)){
+   mavServerState={phase:"ready",tables:true,config:Object.fromEntries(r.data.map(x=>[x.clave,x.valor])),error:""};
+  }else if(r.status===404||(r.data&&r.data.code==="PGRST205")){
+   mavServerState={phase:"tables",tables:false,config:null,error:"tablas pendientes"};
+  }else{
+   mavServerState={phase:"offline",tables:false,config:null,error:"respuesta "+r.status};
+  }
+ }catch(e){mavServerState={phase:"offline",tables:false,config:null,error:String(e&&e.message||e)};}
+ mavUpdateServerUI();return mavServerState;
+}
+function mavEnsureUuids(p){
+ if(!p.artist.clienteUuid)p.artist.clienteUuid=mavUuid();
+ (p.songs||[]).forEach(song=>{if(!song.clienteUuid)song.clienteUuid=mavUuid();});
+ if(p.voice&&!p.voice.clienteUuid)p.voice.clienteUuid=mavUuid();
+}
+async function mavUpsert(table,rows,conflict){
+ const r=await mavFetch("/rest/v1/"+table+"?on_conflict="+encodeURIComponent(conflict),{
+  method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=representation"},
+  body:JSON.stringify(rows)});
+ if(!r.ok)throw new Error(table+" "+r.status+" "+((r.data&&(r.data.message||r.data.code))||""));
+ return r.data;
+}
+async function mavSyncNow(manual){
+ const p=me(),ses=mavSession();
+ if(!p){mavServerMsg("Entra primero como invitado o con PIN en este celular; tu cuenta del servidor se conecta a ese perfil local.");return false;}
+ if(!p.serverSync){mavServerMsg("Enciende primero «Quiero respaldar y sincronizar» para dar tu permiso.");mavUpdateServerUI();return false;}
+ if(!ses||!ses.user||!ses.access_token){mavServerMsg("Entra o crea tu cuenta del servidor para sincronizar. Sin cuenta, todo sigue local.");return false;}
+ if(mavSyncBusy)return false;
+ mavSyncBusy=true;
+ try{
+  if(mavServerState.phase==="checking")await mavProbeServer();
+  if(!mavServerState.tables){
+   mavServerMsg(mavServerState.phase==="tables"?"Servidor creado, activando tablas. Tu copia local está segura y se sincronizará cuando estén listas.":"Sin conexión por ahora. Tu copia local está segura; inténtalo cuando vuelva internet.");
+   return false;
+  }
+  mavServerMsg("Sincronizando tu respaldo… ☁️");
+  mavEnsureUuids(p);
+  const uid=ses.user.id;
+  await mavUpsert("perfiles",[{id:uid,nombre:p.name||"",avatar:p.avatar||"🎤",ciudad:"",codigo_invite:p.invite||null}],"id");
+  const artistRows=await mavUpsert("artistas",[{dueno_id:uid,cliente_uuid:p.artist.clienteUuid,nombre:p.artist.name||"Mi Artista",
+   genero:p.artist.genre||"",personalidad:p.artist.personality||"",estilo:p.artist.style||"",color:p.artist.color||"",es_principal:true}],"dueno_id,cliente_uuid");
+  const artistId=artistRows&&artistRows[0]?artistRows[0].id:null;
+  if((p.songs||[]).length){
+   await mavUpsert("canciones",p.songs.map(song=>({dueno_id:uid,artista_id:artistId,cliente_uuid:song.clienteUuid,
+    titulo:song.title||"Sin título",genero:song.genre||"",ocasion:song.occasion||"",letra:song.lyrics||"",
+    dedicatoria:"",estado:"borrador",huella:song.hash||song.cert||"",es_duo:!!song.duo})),
+    "dueno_id,cliente_uuid");
+  }
+  if(p.voice&&(p.voice.active||p.voice.date)){
+   const sc=p.voice.scopes||{};
+   await mavUpsert("permisos_voz",[{dueno_id:uid,cliente_uuid:p.voice.clienteUuid,
+    alcance_privado:sc.privado!==false,alcance_publicar:!!sc.publicar,alcance_vender:!!sc.vender,alcance_duos:!!sc.duos,
+    declaracion:"Permiso registrado en Mi Artista Virtual el "+(p.voice.date||today())+". Solo voz propia o con permiso claro.",
+    activo:!!p.voice.active}],"dueno_id,cliente_uuid");
+  }
+  const pull=await mavFetch("/rest/v1/canciones?select=cliente_uuid,titulo,genero,ocasion,letra,huella,es_duo,creado_en&dueno_id=eq."+encodeURIComponent(uid)+"&order=creado_en.desc&limit=200",{method:"GET"});
+  if(pull.ok&&Array.isArray(pull.data)){
+   const known=new Set((p.songs||[]).map(x=>x.clienteUuid));
+   pull.data.filter(x=>x.cliente_uuid&&!known.has(x.cliente_uuid)).forEach(x=>{
+    p.songs.push({id:uid(),clienteUuid:x.cliente_uuid,title:x.titulo||"Sin título",genre:x.genero||"Pop",mood:"",occasion:x.ocasion||"",
+     lyrics:x.letra||"",chords:[],tempo:90,key:0,artist:p.artist.name||"Mi Artista",date:(x.creado_en||today()).slice(0,10),
+     fav:false,duo:x.es_duo?"Dúo":"",permit:"Respaldo del servidor",cert:x.huella||"",hash:x.huella||""});
+   });
+  }
+  p.serverLastSync=new Date().toISOString();save();
+  if(typeof refreshLibrary==="function")refreshLibrary();
+  mavServerMsg("✅ Respaldo sincronizado. Tu copia local sigue siendo la principal en este celular.");
+  if(manual)toast("Respaldo sincronizado ☁️✅");
+  return true;
+ }catch(e){
+  mavServerMsg("No se pudo sincronizar por ahora; tu app sigue local y nada se borró. "+String(e&&e.message||e).slice(0,140));
+  return false;
+ }finally{mavSyncBusy=false;mavUpdateServerUI();}
+}
+function mavScheduleSync(){
+ const p=me(),ses=mavSession();
+ if(mavSyncBusy||!p||!p.serverSync||!ses||!ses.user)return;
+ clearTimeout(mavSyncTimer);mavSyncTimer=setTimeout(()=>mavSyncNow(false),2500);
+}
+const _saveBeforeServerSync=save;
+save=function(){_saveBeforeServerSync();mavScheduleSync();};
+const _showAppBeforeServerSync=showApp;
+showApp=function(){_showAppBeforeServerSync();mavUpdateServerUI();};
+async function mavAuth(mode){
+ const email=($("serverEmail").value||"").trim(),password=$("serverPassword").value||"";
+ const p=me();
+ if(!p){mavServerMsg("Primero entra como invitado o con PIN en este celular; luego conectas tu cuenta del servidor.");return;}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||password.length<6){mavServerMsg("Escribe un correo válido y una contraseña de mínimo 6 caracteres.");return;}
+ p.serverSync=true;const opt=$("serverSyncOptIn");if(opt)opt.checked=true;save();
+ mavServerMsg(mode==="signup"?"Creando tu cuenta segura…":"Entrando a tu cuenta…");
+ try{
+  const path=mode==="signup"?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
+  const r=await mavFetch(path,{method:"POST",body:JSON.stringify({email,password})});
+  $("serverPassword").value="";
+  if(!r.ok){mavServerMsg("No se pudo "+(mode==="signup"?"crear la cuenta":"entrar")+". Revisa correo y contraseña; tu app sigue local.");return;}
+  const data=r.data||{};
+  if(data.access_token&&data.user){
+   mavSaveSession({access_token:data.access_token,refresh_token:data.refresh_token||"",user:{id:data.user.id,email:data.user.email||email}});
+   mavUpdateServerUI();await mavProbeServer();await mavSyncNow(true);
+  }else if(mode==="signup"){
+   mavServerMsg("Cuenta creada. Si te llegó un correo de confirmación, confírmalo y luego toca «Entrar y sincronizar».");
+  }else mavServerMsg("No se recibió sesión; inténtalo otra vez. Tu app sigue local.");
+ }catch(e){$("serverPassword").value="";mavServerMsg("Sin conexión por ahora; tu app sigue local y nada se borró.");}
+}
+if($("serverSyncOptIn"))$("serverSyncOptIn").addEventListener("change",e=>{
+ const p=me();if(!p){e.target.checked=false;mavServerMsg("Primero entra como invitado o con PIN en este celular.");return;}
+ p.serverSync=e.target.checked;save();mavUpdateServerUI();
+ mavServerMsg(p.serverSync?"Permiso encendido. Entra con tu cuenta para respaldar.":"Sincronización apagada. Todo sigue en este celular.");
+ if(p.serverSync)mavSyncNow(false);
+});
+if($("btnServerLogin"))$("btnServerLogin").onclick=()=>mavAuth("login");
+if($("btnServerSignup"))$("btnServerSignup").onclick=()=>mavAuth("signup");
+if($("btnServerSync"))$("btnServerSync").onclick=()=>mavSyncNow(true);
+if($("btnServerLogout"))$("btnServerLogout").onclick=async()=>{
+ try{await mavFetch("/auth/v1/logout",{method:"POST",body:"{}"});}catch(e){}
+ mavSaveSession(null);mavUpdateServerUI();mavServerMsg("Saliste de la cuenta del servidor. Tus datos locales siguen aquí.");
+};
+window.addEventListener("online",()=>{mavProbeServer().then(()=>mavScheduleSync());});
+mavUpdateServerUI();mavProbeServer();
 
 </script>
 <script>
