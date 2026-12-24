@@ -347,7 +347,9 @@ body.party .wrap{max-width:100%}
 
   <div class="card">
     <h2>🌐 Google y Facebook</h2>
-    <p class="small">Estos accesos se encienden cuando la app quede registrada a nombre de Héctor Valencia. No fingimos que ya funcionan.</p>
+    <p class="small">Google y Facebook están en registro a nombre de Héctor Valencia. Por ahora entra como invitado o con tu PIN; en cuanto queden aprobados, estos botones se encienden sin que tengas que hacer nada. No fingimos que ya funcionan.</p>
+    <p class="small">Al entrar con Google o Facebook solo usaremos tu nombre, tu correo y tu foto para crear tu perfil en la app. No publicaremos nada por ti y no vendemos tus datos. Puedes borrar tus datos cuando quieras.</p>
+    <p class="small"><a href="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/privacidad.html" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:800">Privacidad</a> · <a href="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/terminos.html" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:800">Términos</a> · <a href="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/eliminacion-datos.html" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:800">Eliminar mis datos</a></p>
     <div class="btnrow">
       <button class="btn ghost" disabled>Entrar con Google · en registro</button>
       <button class="btn ghost" disabled>Entrar con Facebook · en registro</button>
@@ -864,20 +866,34 @@ body.party .wrap{max-width:100%}
 <section class="tab" id="tab-planes">
   <div class="card">
     <h2>💎 Planes claros, sin “ilimitado” trampa</h2>
-    <p class="small">Precios en pesos mexicanos. <b>En esta v2 de prueba todo es gratis y no se cobra de verdad</b>; los planes muestran cómo quedará al lanzamiento.</p>
+    <p class="small">Precios en pesos mexicanos, IVA incluido en el precio que ves. Pagas en la página segura de <b>Mercado Pago</b> (recomendado) o Stripe; aquí nunca te pedimos tu tarjeta. <b>Si un plan todavía no tiene enlace de cobro configurado, queda en prueba y no se cobra de verdad.</b></p>
+    <p class="small">Los planes pagados se cobran cada mes hasta que canceles; puedes cancelar cuando quieras y tu plan sigue activo hasta que termine el mes pagado. 👑 Precio fundador: si entras entre los primeros 100, tu plan queda al precio de hoy mientras no canceles. Sin letras chicas.</p>
+    <p class="tiny">Métodos según el enlace: tarjeta, saldo Mercado Pago y transferencia; el efectivo (OXXO) se activa cuando la tienda confirma tu pago. Sin enlace, todo sigue en prueba gratis.</p>
     <p><b id="creditsLabel"></b></p>
   </div>
   <div class="grid three" id="planCards"></div>
   <div class="card">
-    <h2>➕ Extras</h2>
+    <h2>➕ Extras · pago único, sin renovación</h2>
     <p>🎵 Canción extra: <b>$49</b> · 🔁 Versión extra: <b>$19</b> · 🎁 Paquete de ocasiones: <b>$79</b></p>
-    <p class="small">Créditos claros: cada canción completa usa 1 crédito. Primero probadita corta, y la completa solo cuando ya elegiste el estilo. Así nadie paga versiones que no quiere.</p>
+    <p class="small">Créditos claros: cada canción completa usa 1 crédito. Primero probadita corta, y la completa solo cuando ya elegiste el estilo. Así nadie paga versiones que no quiere. Cada extra tiene su propio enlace de cobro; sin enlace, queda en prueba y no cobra.</p>
+    <div class="btnrow">
+      <button class="btn cyan" data-pay-product="extra_cancion">🎵 Canción extra · $49</button>
+      <button class="btn cyan" data-pay-product="extra_version">🔁 Versión extra · $19</button>
+      <button class="btn gold" data-pay-product="ocasion">🎁 Ocasiones · $79</button>
+    </div>
+    <p class="tiny" id="extraMsg"></p>
+  </div>
+  <div class="card" id="serverCard">
+    <h2>🖥️ Estado del servidor · honesto</h2>
+    <p class="small">✅ <b>Esquema listo:</b> 15 tablas con seguridad por usuario (perfiles, canciones, permisos de voz, salas, votos, ranking, radio, pedidos y pagos solo del servidor).<br>
+    ⏳ <b>Proyecto pendiente:</b> la cuenta gratuita ya tiene 2 proyectos activos y el plan gratuito no permite un tercero todavía.<br>
+    🔕 <b>Sincronización apagada:</b> no hay URL ni llaves inventadas; la configuración viene preparada y desactivada.<br>
+    📱 <b>Modo local intacto:</b> todo sigue guardado en tu celular, como invitado o con PIN, sin perder nada.</p>
+    <p class="tiny">Cuando se encienda, tus canciones se podrán respaldar y usar en otro celular. Hasta entonces, usa «Respaldo seguro» para guardar tu copia.</p>
   </div>
   <div class="card">
-    </div>
-  <div class="card">
     <h2>🛍️ Tienda de tu artista</h2>
-    <p class="small">Vitrina de canciones y paquetes con los precios aprobados. En prueba apartas sin pagar; el cobro real llega al lanzamiento.</p>
+    <p class="small">Vitrina de canciones y paquetes con los precios aprobados. Si el producto tiene enlace de cobro oficial configurado, el botón te lleva a pagar seguro; si no, apartas en prueba sin pagar.</p>
     <div class="storegrid" id="storeGrid"></div>
     <p><b id="storeCartLabel"></b></p>
   </div>
@@ -910,6 +926,46 @@ body.party .wrap{max-width:100%}
     <p class="tiny">Registro local en prueba. La recompensa se confirma cuando el negocio pague su plan al lanzamiento.</p>
   </div>
 
+
+  <div class="card" id="kitCard">
+    <h2>🚀 Kit de lanzamiento · listo para copiar</h2>
+    <p class="small">Textos preparados para Héctor. <b>No se envía nada solo</b>: tú copias, pegas y decides a quién. Honesto siempre: letra original + base demo + karaoke; la voz cantada con IA todavía no está encendida y no se cobra como si ya existiera.</p>
+    <p class="small">🎤 App: <a href="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:800">mi-artista-virtual-app</a> · ⬇️ <a href="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/descarga.html" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:800">Descarga</a> · 🔳 <a href="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/qr-mi-artista-virtual.png" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:800">QR</a> · 🖼️ <a href="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/cartel-mi-artista-virtual.png" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:800">Cartel</a></p>
+    <h3>👑 Oferta fundador · primeros 100</h3>
+    <p class="small" id="kitFundador">🎤 Fundadores de Mi Artista Virtual: solo los primeros 100. Si entras en esta primera tanda, quedas registrado como Fundador, con tu número de fundador en tu certificado y precio de lanzamiento respetado mientras mantengas tu plan. Cuando se acaben los 100, se cierra. Hecho en Tampico, para Tampico, Madero y Altamira. 🇲🇽 Pruébalo gratis: https://elthorvalencia-collab.github.io/mi-artista-virtual-app/</p>
+    <div class="btnrow"><button class="btn gold" data-copy-kit="kitFundador">📋 Copiar oferta fundador</button><button class="btn cyan" data-share-kit="kitFundador">💬 Compartir</button></div>
+    <h3>💬 WhatsApp · familia y conocidos</h3>
+    <p class="small" id="kitWa1">¡Qué onda! Soy Héctor, de Tampico. Hice una app: Mi Artista Virtual 🎤 Escribes tu idea y te arma la letra de tu canción con base demo y karaoke para cantarla. Pruébala gratis aquí: https://elthorvalencia-collab.github.io/mi-artista-virtual-app/ ¿Me dices qué te pareció? 🙏</p>
+    <div class="btnrow"><button class="btn gold" data-copy-kit="kitWa1">📋 Copiar</button><button class="btn cyan" data-share-kit="kitWa1">💬 Compartir</button></div>
+    <h3>💬 WhatsApp · cumpleaños / serenata</h3>
+    <p class="small" id="kitWa2">¿Cumpleaños en puerta? 🎂 En Mi Artista Virtual armas una canción con el nombre y la historia de esa persona: letra + base + karaoke + certificado. Ocasión especial $79. Mírala: https://elthorvalencia-collab.github.io/mi-artista-virtual-app/</p>
+    <div class="btnrow"><button class="btn gold" data-copy-kit="kitWa2">📋 Copiar</button><button class="btn cyan" data-share-kit="kitWa2">💬 Compartir</button></div>
+    <h3>💬 WhatsApp · negocio local</h3>
+    <p class="small" id="kitWa3">Hola, soy Héctor de Tampico. Hice Mi Artista Virtual: tu negocio puede tener su canción-jingle con su nombre, letra original y base demo para tus videos y tu local. Plan Negocio $299/mes. Te muestro un ejemplo sin compromiso: https://elthorvalencia-collab.github.io/mi-artista-virtual-app/ ¿Te late que te haga una muestra con el nombre de tu negocio?</p>
+    <div class="btnrow"><button class="btn gold" data-copy-kit="kitWa3">📋 Copiar</button><button class="btn cyan" data-share-kit="kitWa3">💬 Compartir</button></div>
+    <h3>📘 Facebook · lanzamiento</h3>
+    <p class="small" id="kitFb1">🎤 ¡Ya nació Mi Artista Virtual, hecho en Tampico! Tu idea → letra original + base demo + karaoke + tu artista + certificado. Para cumpleaños, serenatas, aniversarios… y para el jingle de tu negocio. Pruébalo GRATIS 👉 https://elthorvalencia-collab.github.io/mi-artista-virtual-app/ Primeros 100 = Fundadores. ¿Qué canción harías tú? 👇 Creado con ayuda de IA · © 2026 Héctor Valencia</p>
+    <div class="btnrow"><button class="btn gold" data-copy-kit="kitFb1">📋 Copiar publicación</button><button class="btn cyan" data-share-kit="kitFb1">💬 Compartir</button></div>
+    <h3>📘 Facebook · negocios</h3>
+    <p class="small" id="kitFb2">Negocios de Tampico, Madero y Altamira: ¿y si tu negocio tuviera su propia canción? 🎶 Jingle con tu nombre y tu estilo para videos y redes. Plan Negocio $299/mes. Escríbeme y te hago una muestra. 👉 https://elthorvalencia-collab.github.io/mi-artista-virtual-app/ Creado con ayuda de IA.</p>
+    <div class="btnrow"><button class="btn gold" data-copy-kit="kitFb2">📋 Copiar publicación</button><button class="btn cyan" data-share-kit="kitFb2">💬 Compartir</button></div>
+    <h3>🗓️ Plan de 7 días · resumido</h3>
+    <p class="small">Día 1: WhatsApp a 10 conocidos/familia y pedir opinión. Día 2: video vertical de 30 s en Facebook/estado. Día 3: ocasiones (cumpleaños/serenata). Día 4: 5 negocios (estética, comida, taller) con muestra. Día 5: 5 negocios más (tienda/florería, salón, escuela). Día 6: 1 ejemplo real con permiso, sin inventar testimonios. Día 7: cierre fundador solo a interesados y revisar números. Nada de spam: si dicen no, se agradece y no se insiste.</p>
+    <h3>🏪 Mensajes por tipo de negocio · personaliza [Negocio]</h3>
+    <p class="small" id="kitBizEstetica">Hola, soy Héctor de Tampico. Vi [Negocio] y se me ocurrió: una canción cortita con el nombre de tu estética para tus videos de antes/después 🎶 La armo en Mi Artista Virtual (letra original + base demo + karaoke). ¿Te hago una muestra gratis con tu nombre y ya decides? Plan Negocio $299/mes si te gusta.</p>
+    <div class="btnrow"><button class="btn cyan" data-copy-kit="kitBizEstetica">📋 Copiar · estética/barbería</button></div>
+    <p class="small" id="kitBizComida">Hola, soy Héctor, de aquí de Tampico. Para [Negocio] quedaría buenísimo un jingle con su nombre para anunciar la promo del día en Facebook/WhatsApp 🍗 Te preparo una muestra gratis (letra + base demo) y si te late, Plan Negocio $299/mes. ¿Te la mando?</p>
+    <div class="btnrow"><button class="btn cyan" data-copy-kit="kitBizComida">📋 Copiar · comida/restaurante</button></div>
+    <p class="small" id="kitBizTaller">Qué onda, soy Héctor de Tampico. Hice Mi Artista Virtual: tu taller [Negocio] puede tener su canción-jingle con su nombre y servicios para tus videos 🔧 Muestra gratis sin compromiso; Plan Negocio $299/mes. ¿Quieres que te arme una?</p>
+    <div class="btnrow"><button class="btn cyan" data-copy-kit="kitBizTaller">📋 Copiar · taller</button></div>
+    <p class="small" id="kitBizTienda">Hola, soy Héctor de Tampico. Idea para [Negocio]: canción de ocasión para acompañar entregas de cumpleaños/aniversario, con el nombre de tu tienda 💐 Letra original + base + certificado. Muestra gratis; Negocio $299/mes / ocasión $79. ¿Te muestro cómo se vería?</p>
+    <div class="btnrow"><button class="btn cyan" data-copy-kit="kitBizTienda">📋 Copiar · tienda/florería</button></div>
+    <p class="small" id="kitBizSalon">Hola, soy Héctor de Tampico. Para [Negocio] imagina ofrecer a tus clientes su canción de XV/boda/cumpleaños con letra personalizada y karaoke para la fiesta 🎉 Te hago una muestra gratis. Plan Negocio $299/mes. ¿Lo platicamos 5 minutos?</p>
+    <div class="btnrow"><button class="btn cyan" data-copy-kit="kitBizSalon">📋 Copiar · salón de eventos</button></div>
+    <p class="small" id="kitBizEscuela">Buenas tardes, soy Héctor Valencia, de Tampico. Hice Mi Artista Virtual, una app para crear canciones educativas y de festivales: letra original + base demo + karaoke para que los alumnos la canten 🎤 ¿Me permiten mostrarles una muestra gratis para [Negocio]? Sin compromiso.</p>
+    <div class="btnrow"><button class="btn cyan" data-copy-kit="kitBizEscuela">📋 Copiar · escuela</button></div>
+    <p class="tiny" id="kitMsg"></p>
+  </div>
   <div class="card" id="ownerCard">
     <h2>👑 Centro de Ingresos del Dueño</h2>
     <p class="small">Solo para Héctor, el creador. Tus ingresos como dueño van aparte de lo que ganen los usuarios. PIN fuerte que nunca se guarda en claro; datos locales de prueba hasta conectar pagos y servidor.</p>
@@ -1090,7 +1146,7 @@ body.party .wrap{max-width:100%}
 </section>
 
 <footer>© 2026 Héctor Valencia. Todos los derechos reservados.<br>
-Mi Artista Virtual v2 MEGA · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
+Mi Artista Virtual v2.2 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
 </div>
 
 <nav class="tabs"><div class="in">
@@ -1785,12 +1841,89 @@ $("btnCertPng").onclick=()=>{if(!certSong)return;const a=document.createElement(
   a.download="certificado-"+certSong.title+".png";
   a.href=coverCanvas(certSong,true).toDataURL("image/png");a.click();};
 
+
+/* ===== v2.2 · Pagos, servidor y accesos preparados (honesto) =====
+   Enlaces públicos de cobro: vacíos hasta que Héctor los cree en la página
+   oficial de Mercado Pago y se publiquen aquí. Los que Héctor pegue en el
+   Centro del Dueño viven solo en su celular. Sin enlace = prueba sin cobrar. */
+const MAV_PAY_PUBLIC={vecino:"",artista:"",estudio:"",negocio:"",extra_cancion:"",extra_version:"",ocasion:""};
+const MAV_PAY_PRODUCTS={vecino:{name:"Plan Vecino",price:49,per:"/mes"},artista:{name:"Plan Artista",price:119,per:"/mes"},estudio:{name:"Plan Estudio",price:249,per:"/mes"},negocio:{name:"Plan Negocio",price:299,per:"/mes"},extra_cancion:{name:"Canción extra",price:49,per:""},extra_version:{name:"Versión extra",price:19,per:""},ocasion:{name:"Paquete de ocasiones",price:79,per:""}};
+/* Servidor preparado y DESACTIVADO: sin URL ni llaves inventadas.
+   Cuando exista el proyecto, aquí va la URL y la llave publishable/anon
+   (pública por diseño); la service_role jamás va en la app. */
+const MAV_SERVIDOR={activo:false,sincronizacionActiva:false,url:"",anonKey:"",estado:"esquema listo; proyecto pendiente por límite gratuito de 2 proyectos activos"};
+/* Google/Facebook: IDs vacíos hasta el registro real. Botones «en registro». */
+const MAV_ACCESOS={googleClientId:"",facebookAppId:""};
+function validPayUrl(url){
+  try{
+    const u=new URL(String(url||"").trim());
+    if(u.protocol!=="https:"||u.username||u.password)return false;
+    const h=u.hostname.toLowerCase();
+    return h==="mpago.la"||h==="mercadopago.com.mx"||h.endsWith(".mercadopago.com.mx")
+      ||h==="mercadopago.com"||h.endsWith(".mercadopago.com")
+      ||h==="buy.stripe.com"||h==="checkout.stripe.com"||h==="billing.stripe.com"
+      ||h==="play.google.com";
+  }catch(e){return false;}
+}
+function payLinkFor(key){
+  const local=(DB.ownerCenter&&DB.ownerCenter.links&&DB.ownerCenter.links[key])||"";
+  if(validPayUrl(local))return local.trim();
+  const pub=MAV_PAY_PUBLIC[key]||"";
+  return validPayUrl(pub)?pub.trim():"";
+}
+/* Comisión Mercado Pago estimada por ticket (verificada 2026-12-24):
+   al instante 3.49% + $4, más IVA 16% sobre la comisión. */
+function mpFee(price){return (price*0.0349+4)*1.16;}
+function mpNet(price){return price-mpFee(price);}
+function openPayProduct(key,msgEl){
+  const prod=MAV_PAY_PRODUCTS[key];if(!prod)return false;
+  const link=payLinkFor(key);
+  if(link){
+    const txt="Vas a la página segura de pago para "+prod.name+" · $"+prod.price+" MXN"+prod.per+". Al terminar regresa aquí; tu compra se confirma con el pago (sin servidor todavía, Héctor confirma la activación). No pagues dos veces si queda en proceso ⏳";
+    if(msgEl)msgEl.textContent=txt;
+    toast("Abriendo pago seguro 🔗 "+prod.name);
+    window.open(link,"_blank","noopener");
+    return true;
+  }
+  const txt="🧪 Estamos en prueba: "+prod.name+" todavía no tiene enlace de cobro configurado, así que no se cobra de verdad.";
+  if(msgEl)msgEl.textContent=txt;
+  toast(txt);
+  return false;
+}
+document.querySelectorAll("[data-pay-product]").forEach(b=>b.onclick=()=>openPayProduct(b.dataset.payProduct,$("extraMsg")));
+/* Kit de lanzamiento: copiar/compartir, sin enviar a nadie */
+async function copyKitText(text){
+  try{await navigator.clipboard.writeText(text);return true;}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand("copy");}catch(_){}
+    ta.remove();return ok;
+  }
+}
+document.querySelectorAll("[data-copy-kit]").forEach(b=>b.onclick=async()=>{
+  const el=$(b.dataset.copyKit);if(!el)return;
+  const ok=await copyKitText(el.textContent.trim());
+  if($("kitMsg"))$("kitMsg").textContent=ok?"✅ Texto copiado. Pégalo donde tú decidas; no se envió a nadie.":"No se pudo copiar solo: mantén presionado el texto para copiarlo 📋";
+  toast(ok?"Texto copiado 📋":"Copia el texto a mano 📋");
+});
+document.querySelectorAll("[data-share-kit]").forEach(b=>b.onclick=async()=>{
+  const el=$(b.dataset.shareKit);if(!el)return;
+  const text=el.textContent.trim();
+  if(navigator.share){try{await navigator.share({title:"Mi Artista Virtual",text});}catch(e){}}
+  else{
+    const ok=await copyKitText(text);
+    if($("kitMsg"))$("kitMsg").textContent=ok?"✅ Texto copiado para que lo pegues en WhatsApp o Facebook. No se envió a nadie.":"Mantén presionado el texto para copiarlo 📋";
+    toast(ok?"Texto copiado 📋":"Copia el texto a mano 📋");
+  }
+});
+
 /* ---------- Planes, créditos, invitar, datos ---------- */
 function refreshCredits(){const p=me();if(!p)return;
   $("creditsLabel").textContent="Tu plan: "+p.plan+" · Créditos: 🎧 "+p.credits.preview+
    " probaditas · 🎸 "+p.credits.bases+" bases · 🎵 "+p.credits.full+" canciones completas"+
-   " (en prueba no se cobra)";
-  $("hdrPlan").textContent=p.plan==="Gratis"?"Prueba gratis":"Plan "+p.plan+" (prueba)";
+   " (sin enlace de cobro, en prueba no se cobra)";
+  $("hdrPlan").textContent=p.plan==="Gratis"?"Prueba gratis":"Plan "+p.plan+(payLinkFor(p.plan.toLowerCase())?"":" (prueba)");
   $("inviteCode").textContent=p.invite;}
 function refreshPlans(){const p=me();if(!p)return;
   $("planCards").innerHTML=PLANS.map(pl=>`
@@ -1798,14 +1931,20 @@ function refreshPlans(){const p=me();if(!p)return;
     <h3>${pl.name}</h3><div class="price">$${pl.price}<span class="small"> MXN ${pl.per}</span></div>
     <ul>${pl.feats.map(f=>"<li>"+esc(f)+"</li>").join("")}</ul>
     <button class="btn ${p.plan===pl.name?"gold":"cyan"}" data-plan="${pl.name}" style="width:100%">
-      ${p.plan===pl.name?"✅ Tu plan en prueba":"Probar "+pl.name+" gratis"}</button>
+      ${p.plan===pl.name?(pl.price>0&&payLinkFor(pl.name.toLowerCase())?"✅ Tu plan · pagar/renovar $"+pl.price+"/mes":"✅ Este es tu plan"):(pl.price===0?"Empezar gratis":(payLinkFor(pl.name.toLowerCase())?"Contratar "+pl.name+" · $"+pl.price+"/mes":"🧪 Probar "+pl.name+" gratis · sin cobro todavía"))}</button>
+     ${pl.price?'<p class="tiny">Se cobra cada mes hasta que canceles; sigue activo hasta terminar el mes pagado.</p>':""}
    </div>`).join("");
   $("planCards").querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{
     const pl=PLANS.find(x=>x.name===b.dataset.plan);const pp=me();if(!pp||!pl)return;
+    if(pl.price>0&&payLinkFor(pl.name.toLowerCase())){
+      openPayProduct(pl.name.toLowerCase(),$("planMsg"));return;
+    }
     pp.plan=pl.name;pp.credits=Object.assign({},pl.credits);save();
     refreshPlans();refreshCredits();
-    $("planMsg").textContent="Plan "+pl.name+" activado en prueba. No se cobró nada 💎";
-    toast("Plan "+pl.name+" en prueba 💎");});
+    $("planMsg").textContent=pl.price>0
+      ?"🧪 Estamos en prueba: todavía no se cobra de verdad. Tu plan "+pl.name+" se activó gratis para que lo conozcas 💎"
+      :"Plan Gratis activado. A crear, artista 🎤";
+    toast("Plan "+pl.name+(pl.price>0?" en prueba 💎":" 🎤"));});
   refreshCredits();}
 $("btnInvite").onclick=()=>{const p=me();if(!p)return;
   const text="🎤 Te invito a Mi Artista Virtual, la disquera personal de Héctor Valencia. Crea tu cantante y tu primera canción. Mi código: "+p.invite;
@@ -2309,6 +2448,7 @@ const _refreshReto=refreshReto;
 refreshReto=function(){_refreshReto();refreshClub();};
 
 /* Tienda local */
+function storePayKey(id){return {extra:"extra_cancion",version:"extra_version",ocasion:"ocasion",negocio:"negocio",artista:"artista",estudio:"estudio"}[id]||id;}
 const STORE=[
  {id:"extra",img:"Pop",name:"Canción extra completa",price:49,desc:"Una canción más, con portada y certificado."},
  {id:"version",img:"Rap",name:"Versión extra",price:19,desc:"Otra versión de tu canción: más bonita o más fuerte."},
@@ -2325,7 +2465,7 @@ function refreshStore(){
     <div class="in"><h3>${esc(it.name)}</h3><p class="small">${esc(it.desc)}</p>
     <div class="price">$${it.price} <span class="small">MXN</span></div>
     <div class="btnrow"><button class="btn ${p.storeCart.includes(it.id)?"gold":"cyan"}" data-store="${it.id}">
-      ${p.storeCart.includes(it.id)?"✅ Apartado en prueba":"Apartar en prueba"}</button></div></div>
+      ${payLinkFor(storePayKey(it.id))?"🔗 Pagar $"+it.price+" seguro":(p.storeCart.includes(it.id)?"✅ Apartado en prueba":"🧪 Apartar en prueba · sin cobro")}</button></div></div>
    </div>`).join("");
   const total=p.storeCart.reduce((a,id)=>{const it=STORE.find(x=>x.id===id);return a+(it?it.price:0);},0);
   $("storeCartLabel").textContent=p.storeCart.length?
@@ -2336,6 +2476,7 @@ $("storeGrid").addEventListener("click",e=>{
   const b=e.target.closest("[data-store]");if(!b)return;const p=me();if(!p)return;
   p.storeCart=p.storeCart||[];
   const id=b.dataset.store;
+  if(payLinkFor(storePayKey(id))){openPayProduct(storePayKey(id),$("storeCartLabel"));return;}
   if(p.storeCart.includes(id))p.storeCart=p.storeCart.filter(x=>x!==id);
   else p.storeCart.push(id);
   save();refreshStore();toast("Tienda actualizada 🛍️ En prueba no se cobra");
@@ -2841,12 +2982,15 @@ $("btnRefShare").onclick=()=>{
 
 /* Centro de Ingresos del Dueño */
 let ownerUnlocked=false;
-const OC_PRODUCTS=[["vecino","Plan Vecino $49"],["artista","Plan Artista $119"],["estudio","Plan Estudio $249"],["negocio","Plan Negocio $299"],["extra","Canción extra $49 / versión $19"],["ocasion","Paquete de ocasiones $79"]];
+const OC_PRODUCTS=[["vecino","Plan Vecino $49/mes"],["artista","Plan Artista $119/mes"],["estudio","Plan Estudio $249/mes"],["negocio","Plan Negocio $299/mes"],["extra_cancion","Canción extra $49"],["extra_version","Versión extra $19"],["ocasion","Paquete de ocasiones $79"]];
 function ownerCenter(){
   if(!DB.ownerCenter)DB.ownerCenter={};
   const c=DB.ownerCenter;
   c.pay=c.pay||{holder:"",bank:"",clabeLast4:""};
-  c.links=c.links||{};OC_PRODUCTS.forEach(([k])=>{if(typeof c.links[k]!=="string")c.links[k]="";});
+  c.links=c.links||{};
+  if(c.links.extra&&!c.links.extra_cancion)c.links.extra_cancion=c.links.extra;
+  delete c.links.extra;
+  OC_PRODUCTS.forEach(([k])=>{if(typeof c.links[k]!=="string")c.links[k]="";});
   if(!(c.commission>=0&&c.commission<=90))c.commission=20;
   if(!(c.platformFee>=0&&c.platformFee<=50))c.platformFee=6;
   if(!(c.costSong>0))c.costSong=32;
@@ -2870,7 +3014,8 @@ function ownerStats(){
     ["Comisión de tienda",0],["Licencias a negocios/videos",0],["Anuncios Radio Tampico",0],
     ["Temporadas",0],["Escuelas y barrios",0]];
   const gross=sources.reduce((a,x)=>a+x[1],0);
-  const genCost=songs*c.costSong, platFee=gross*c.platformFee/100;
+  const genCost=songs*c.costSong;
+  const platFee=profiles.reduce((a,p)=>a+(planPrices[p.plan]?mpFee(planPrices[p.plan]):0),0);
   const creatorPending=c.ledger.filter(x=>x.status==="pendiente").reduce((a,x)=>a+x.amount,0);
   const creatorPaid=c.ledger.filter(x=>x.status==="pagado").reduce((a,x)=>a+x.amount,0);
   return {profiles:profiles.length,songs,byPlan,biz,refs,founders,sources,gross,genCost,platFee,
@@ -2879,7 +3024,7 @@ function ownerStats(){
 function ownerAlerts(){
   const c=ownerCenter(),out=[];
   [["Vecino",49,1],["Artista",119,3],["Estudio",249,8],["Negocio",299,2]].forEach(([n,price,full])=>{
-    const net=price-full*c.costSong-price*c.platformFee/100;
+    const net=price-full*c.costSong-mpFee(price);
     if(net<0)out.push("⚠️ Plan "+n+": si el usuario usa todas sus "+full+" canciones, pierdes como "+money(-net)+" al mes con costo de "+money(c.costSong)+" por canción. Sube precio, baja canciones o abarata la generación.");
     else if(net<price*0.15)out.push("⚠️ Plan "+n+": margen bajito ("+money(net)+" si usa todo). Vigílalo, socio.");
   });
@@ -2895,7 +3040,11 @@ function simCalc(){
   const tiendaBruta=v("tienda"), comisionTienda=tiendaBruta*c.commission/100;
   const gross=planes+extras+ocasiones+anuncios+licencias+temporadas+comisionTienda;
   const songsGen=v("vecino")*1+v("artista")*3+v("estudio")*8+v("negocio")*2+v("extra")+v("ocasiones")+v("temporadas");
-  const genCost=songsGen*c.costSong, platFee=gross*c.platformFee/100;
+  const genCost=songsGen*c.costSong;
+  const platFee=v("vecino")*mpFee(49)+v("artista")*mpFee(119)+v("estudio")*mpFee(249)+v("negocio")*mpFee(299)
+    +v("extra")*mpFee(49)+v("versiones")*mpFee(19)+v("ocasiones")*mpFee(79)
+    +v("anuncios")*mpFee(299)+v("licencias")*mpFee(499)+v("temporadas")*mpFee(149)
+    +(tiendaBruta>0?(tiendaBruta/79)*mpFee(79):0);
   const creatorPay=tiendaBruta-comisionTienda;
   return {planes,extras,ocasiones,anuncios,licencias,temporadas,comisionTienda,gross,songsGen,genCost,platFee,creatorPay,net:gross-genCost-platFee};
 }
@@ -2904,11 +3053,11 @@ function renderSim(){
   $("ocSimOut").innerHTML=`<div class="statgrid">
     <div class="statbox"><span class="tiny">Ingreso bruto del dueño / mes</span><b>${money(r.gross)}</b></div>
     <div class="statbox"><span class="tiny">Costo IA estimado (${r.songsGen} canciones × ${money(c.costSong)})</span><b>−${money(r.genCost)}</b></div>
-    <div class="statbox"><span class="tiny">Comisión plataforma estimada (${c.platformFee}%)</span><b>−${money(r.platFee)}</b></div>
+    <div class="statbox"><span class="tiny">Comisión Mercado Pago estimada por ticket (3.49% + $4 + IVA)</span><b>−${money(r.platFee)}</b></div>
     <div class="statbox"><span class="tiny">Neto estimado para ti</span><b style="color:${r.net>=0?"var(--green,#2ee66b)":"#ff5470"}">${money(r.net)}</b></div>
     <div class="statbox"><span class="tiny">Para creadores por tienda (aparte)</span><b>${money(r.creatorPay)}</b></div>
     <div class="statbox"><span class="tiny">Tu comisión de tienda (${c.commission}%)</span><b>${money(r.comisionTienda)}</b></div></div>
-   <p class="tiny">Supuestos visibles: precios aprobados, anuncio Radio $299, licencia $499 y paquete temporada/escuela $149 como ejemplo; costo IA ${money(c.costSong)} por canción completa y comisión de plataforma ${c.platformFee}%. Es simulación, no promesa de ingreso.</p>
+   <p class="tiny">Supuestos visibles: precios aprobados, anuncio Radio $299, licencia $499 y paquete temporada/escuela $149 como ejemplo; costo IA ${money(c.costSong)} por canción completa y comisión Mercado Pago por ticket al instante (3.49% + $4, +IVA sobre la comisión; tienda estimada como tickets de $79). Es simulación, no promesa de ingreso.</p>
    ${r.net<0?'<p class="small">⚠️ Ojo, socio: con estos números pierdes dinero. Sube precios, vende más negocios o baja el costo por canción antes de cobrar.</p>':""}`;
 }
 function renderOwner(){
@@ -2919,7 +3068,7 @@ function renderOwner(){
    <div class="statgrid">
      <div class="statbox"><span class="tiny">Ingreso bruto estimado / mes</span><b>${money(s.gross)}</b></div>
      <div class="statbox"><span class="tiny">Costo estimado de generación</span><b>−${money(s.genCost)}</b></div>
-     <div class="statbox"><span class="tiny">Comisión de plataforma estimada</span><b>−${money(s.platFee)}</b></div>
+     <div class="statbox"><span class="tiny">Comisión Mercado Pago estimada por ticket</span><b>−${money(s.platFee)}</b></div>
      <div class="statbox"><span class="tiny">Neto estimado para ti</span><b>${money(s.net)}</b></div>
      <div class="statbox"><span class="tiny">Canciones / usuarios en este celular</span><b>${s.songs} / ${s.profiles}</b></div>
      <div class="statbox"><span class="tiny">Por pagar a creadores</span><b>${money(s.creatorPending)}</b></div>
@@ -2930,18 +3079,29 @@ function renderOwner(){
    ${s.sources.map(([n,v])=>`<div class="rank"><span>${n}</span><b>${v?money(v):"$0 · sin conectar"}</b></div>`).join("")}
    <p class="tiny">Hoy solo los planes se estiman desde perfiles de este celular; las demás fuentes marcan $0 hasta conectar pagos y servidor. Nada de números fingidos.</p>
    ${alerts.length?`<h3>🚨 Alertas claras</h3>${alerts.map(a=>`<p class="small">${a}</p>`).join("")}`:"<p class='small'>✅ Sin alertas de margen por ahora.</p>"}
+   <h3>🧭 Tu paso en Mercado Pago, socio (sin gastar)</h3>
+   <p class="small">1) Entra tú a la app oficial o a <b>mercadopago.com.mx</b> escribiendo la dirección (nunca desde un link que te manden). Crea/entrar a tu cuenta y verifica tu identidad ahí dentro.<br>
+   2) Registra tu banco/CLABE <b>solo ahí dentro</b> si te lo pide para retirar. Nunca por chat y nunca completa en esta app: aquí solo últimos 4.<br>
+   3) Elige plazo de liberación: al instante 3.49%, 7 días 3.19% o 30 días 2.95% (siempre + $4 + IVA). Recomendado al inicio: 7 días.<br>
+   4) Crea 4 planes de suscripción mensual: Vecino $49, Artista $119, Estudio $249 y Negocio $299, con regreso a la app. Sin prueba gratis (ya existe Gratis) y sin meses sin intereses.<br>
+   5) Crea 3 links de pago único: canción extra $49, versión extra $19 y ocasiones $79.<br>
+   6) Pega cada link abajo en su renglón, guarda y toca «Probar enlace» solo para ver nombre y monto. <b>No pagues tu propio link.</b><br>
+   7) Avísale a Muse «ya pegué los enlaces» (sin contraseñas ni CLABE) para publicarlos para todos y conectar la confirmación automática cuando haya servidor.</p>
+   <p class="small">💵 <b>Neto estimado por venta</b> (Mercado Pago al instante, con IVA sobre la comisión): ${[19,49,79,119,249,299].map(x=>"$"+x+" → te quedan ~$"+mpNet(x).toFixed(2)).join(" · ")}. En $19 la cuota fija pesa: conviene paquete o solo dentro de planes.</p>
+   <h3>🖥️ Servidor · estado honesto</h3>
+   <p class="small">Esquema listo (15 tablas con seguridad por usuario). Proyecto pendiente: la cuenta gratuita ya tiene 2 proyectos activos y no permite un tercero. Sincronización apagada, sin URL ni llaves inventadas; modo local intacto. Opciones tuyas: pausar un proyecto que ya no uses, crear otra organización/cuenta gratuita para esta app, o plan Pro (cuesta, no se hizo). Pagos con confirmación automática llegan con el servidor; mientras, cobro manual controlado revisando quién pagó.</p>
    <h3>🏦 Tu cuenta para recibir dinero</h3>
    <p class="small">Por seguridad, aquí <b>nunca se guarda tu CLABE completa</b>: solo banco, titular y últimos 4 dígitos. La captura real se hace en la página segura de <b>Mercado Pago, Stripe o Play Store</b>, que son quienes te depositan.</p>
    <p class="small">${c.pay.clabeLast4?`Cuenta registrada: <b>${esc(c.pay.bank)}</b> · ${esc(c.pay.holder)} · CLABE ••••${esc(c.pay.clabeLast4)} ✅`:"Sin cuenta registrada todavía 🏦"}</p>
    <label for="ocHolder">Titular de la cuenta</label><input type="text" id="ocHolder" value="${esc(c.pay.holder)}" placeholder="Nombre del titular">
    <label for="ocBank">Banco</label><input type="text" id="ocBank" value="${esc(c.pay.bank)}" placeholder="Ej. BBVA, Banorte, Mercado Pago">
-   <label for="ocClabe">CLABE (18 dígitos, solo se guardan los últimos 4)</label>
-   <input type="password" id="ocClabe" inputmode="numeric" autocomplete="off" maxlength="23" placeholder="••••••••••••••0000">
+   <label for="ocClabe">Últimos 4 dígitos de tu CLABE (solo esos, nunca la completa)</label>
+   <input type="text" id="ocClabe" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000">
    <p class="tiny" id="ocPayMsg"></p>
-   <div class="btnrow"><button class="btn gold" id="btnOcPay">💾 Guardar cuenta segura</button>
+   <div class="btnrow"><button class="btn gold" id="btnOcPay">💾 Guardar últimos 4</button>
    <button class="btn ghost" id="btnOcPayDel">Borrar cuenta</button></div>
    <h3>🔗 Enlaces de cobro por plan y producto</h3>
-   <p class="small">Pega tus enlaces seguros de Mercado Pago, Stripe o Play Store. Sin enlace, el botón queda en prueba y no cobra.</p>
+   <p class="small">Pega tus enlaces seguros de Mercado Pago (recomendado) o Stripe. Solo se aceptan dominios oficiales de pago. Sin enlace, el botón queda en prueba y no cobra. Nunca pegues aquí contraseñas ni llaves secretas. Ojo: estos enlaces viven en este celular; para que los vean todos se publican en la configuración de la app.</p>
    ${OC_PRODUCTS.map(([k,label])=>`<label for="ocLink_${k}">${label}</label>
      <input type="url" id="ocLink_${k}" value="${esc(c.links[k])}" placeholder="https://...">
      <div class="btnrow"><button class="btn cyan" data-oc-test="${k}" ${c.links[k]?"":"disabled"}>${c.links[k]?"🧪 Probar enlace":"🧪 En prueba · sin enlace"}</button></div>`).join("")}
@@ -2949,7 +3109,7 @@ function renderOwner(){
    <div class="btnrow"><button class="btn gold" id="btnOcLinks">💾 Guardar enlaces</button></div>
    <h3>⚙️ Ajustes de tu negocio</h3>
    <label for="ocCommission">Comisión de tienda para ti (%)</label><input type="number" id="ocCommission" min="0" max="90" value="${c.commission}">
-   <label for="ocPlatformFee">Comisión estimada de plataforma de pago (%)</label><input type="number" id="ocPlatformFee" min="0" max="50" value="${c.platformFee}">
+   <label for="ocPlatformFee">Comisión vieja % parejo (ya no se usa: ahora es por ticket Mercado Pago)</label><input type="number" id="ocPlatformFee" min="0" max="50" value="${c.platformFee}">
    <label for="ocCostSong">Costo estimado por canción IA ($)</label><input type="number" id="ocCostSong" min="1" value="${c.costSong}">
    <label for="ocPayoutDay">Día de pago a creadores (1 a 28)</label><input type="number" id="ocPayoutDay" min="1" max="28" value="${c.payoutDay}">
    <label for="ocMinWithdraw">Mínimo de retiro para creadores ($)</label><input type="number" id="ocMinWithdraw" min="0" value="${c.minWithdraw}">
@@ -2982,21 +3142,24 @@ function renderOwner(){
     const holder=$("ocHolder").value.trim(),bank=$("ocBank").value.trim();
     const clabe=$("ocClabe").value.replace(/[\s-]/g,"");
     if(holder.length<3||bank.length<2){$("ocPayMsg").textContent="Escribe titular y banco 🏦";return;}
-    if(!/^\d{18}$/.test(clabe)){$("ocPayMsg").textContent="Esa CLABE no tiene 18 dígitos. Revísala, socio 🏦";$("ocClabe").value="";return;}
-    c.pay={holder,bank,clabeLast4:clabe.slice(-4)};$("ocClabe").value="";save();renderOwner();
+    if(!/^\d{4}$/.test(clabe)){$("ocPayMsg").textContent="Escribe solo los últimos 4 dígitos de tu CLABE 🏦 Nunca la completa aquí.";$("ocClabe").value="";return;}
+    c.pay={holder,bank,clabeLast4:clabe};$("ocClabe").value="";save();renderOwner();
     toast("Cuenta guardada segura 🏦 Solo últimos 4 dígitos");
   };
   $("btnOcPayDel").onclick=()=>{c.pay={holder:"",bank:"",clabeLast4:""};save();renderOwner();toast("Cuenta borrada 🏦");};
   $("btnOcLinks").onclick=()=>{
+    const nuevos={};
     for(const [k,label] of OC_PRODUCTS){
       const url=$("ocLink_"+k).value.trim();
-      if(url&&!/^https:\/\/[^\s]+\.[^\s]+/.test(url)){$("ocLinkMsg").textContent="El enlace de "+label+" debe empezar con https:// 🔗";return;}
-      c.links[k]=url;
+      if(url&&!validPayUrl(url)){$("ocLinkMsg").textContent="El enlace de "+label+" debe ser de Mercado Pago o Stripe y empezar con https:// 🔗 No se guardó nada.";return;}
+      nuevos[k]=url;
     }
-    save();renderOwner();toast("Enlaces de cobro guardados 🔗");
+    Object.assign(c.links,nuevos);
+    save();renderOwner();refreshPlans();if(typeof refreshStore==="function")refreshStore();
+    toast("Enlaces de cobro guardados 🔗");
   };
   document.querySelectorAll("[data-oc-test]").forEach(b=>b.onclick=()=>{
-    const url=c.links[b.dataset.ocTest];if(url)window.open(url,"_blank","noopener");});
+    const url=c.links[b.dataset.ocTest];if(url&&validPayUrl(url))window.open(url,"_blank","noopener");});
   $("btnOcSettings").onclick=()=>{
     c.commission=Math.min(90,Math.max(0,+$("ocCommission").value||0));
     c.platformFee=Math.min(50,Math.max(0,+$("ocPlatformFee").value||0));
@@ -3019,7 +3182,7 @@ function renderOwner(){
   const report=()=>({app:"Mi Artista Virtual",centro:"Ingresos del Dueño",fecha:today(),
     nota:"Datos locales/de prueba. Sin CLABE completa.",
     cuenta:c.pay.clabeLast4?{titular:c.pay.holder,banco:c.pay.bank,clabeUltimos4:c.pay.clabeLast4}:null,
-    ajustes:{comisionTienda:c.commission,comisionPlataforma:c.platformFee,costoCancion:c.costSong,diaPago:c.payoutDay,minimoRetiro:c.minWithdraw},
+    ajustes:{comisionTienda:c.commission,comisionPago:"Mercado Pago por ticket: 3.49% + $4 + IVA sobre la comisión (estimada)",costoCancion:c.costSong,diaPago:c.payoutDay,minimoRetiro:c.minWithdraw},
     tablero:{bruto:s.gross,costoGeneracion:s.genCost,comisionPlataforma:s.platFee,neto:s.net,fuentes:Object.fromEntries(s.sources)},
     simulador:simCalc(),pagosCreadores:c.ledger});
   $("btnOcJson").onclick=()=>download("reporte-dueno-mi-artista-virtual.json",JSON.stringify(report(),null,2),"application/json");
