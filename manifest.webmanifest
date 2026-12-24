@@ -1,0 +1,32 @@
+{
+ "name": "Mi Artista Virtual",
+ "short_name": "Mi Artista",
+ "description": "Tu disquera personal: cantante virtual original con voz autorizada y canciones desde tu historia. © 2026 Héctor Valencia",
+ "lang": "es",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0b0618",
+ "theme_color": "#160a2e",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
