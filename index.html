@@ -1265,7 +1265,7 @@ body.owner-pass #hdrPlan{display:none}
 </section>
 
 <footer>© 2026 Héctor Valencia. Todos los derechos reservados.<br>
-Mi Artista Virtual v3.0 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
+Mi Artista Virtual v3.1 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
 </div>
 
 <nav class="tabs"><div class="in">
@@ -6334,7 +6334,7 @@ function buildHub(){
   const stage=q("#tab-inicio .stage"); if(!stage||$("hub30"))return;
   const hub=document.createElement("div"); hub.className="card"; hub.id="hub30";
   hub.innerHTML=
-   '<h2>🚀 Novedades v3.0 · todo en un solo lugar</h2>'
+   '<h2>🚀 Novedades v3.0 y v3.1 · todo en un solo lugar</h2>'
   +'<p class="small">Imagen más nítida, escenario vivo y estas herramientas listas. '
   +'Lo que vive en tu celular se dice claro; lo del servidor se marca honesto.</p>'
   +'<div id="hubPass"></div>'
@@ -6986,6 +6986,587 @@ function init30(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init30);
 else init30();
 })();
+
+
+/* ===== v3.1 · Tips aprobados por Héctor =====
+   © 2026 Héctor Valencia. Todo local primero y etiquetado honesto:
+   lo de este celular se dice claro; el servidor real ya existe pero
+   retos/ranking entre colonias y recompensas de invitados se validan
+   en el servidor cuando se encienda esa parte. Sin cobros ocultos:
+   en prueba no se cobra y el pase libre del dueño sigue intacto.
+   La voz cantada con IA real sigue apagada hasta servicio autorizado. */
+(function(){
+"use strict";
+const q=s=>document.querySelector(s), qa=s=>[...document.querySelectorAll(s)];
+const on=(id,ev,fn)=>{const e=$(id); if(e)e.addEventListener(ev,fn);};
+const APP_URL="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/";
+function prof(){ try{return me();}catch(e){return null;} }
+function owner31(){ try{return !!ownerUnlocked;}catch(e){return false;} }
+function songNow(){
+  try{ if(typeof currentSong!=="undefined"&&currentSong) return currentSong; }catch(e){}
+  const p=prof();
+  if(p&&p.songs&&p.songs.length) return p.songs[0];
+  return null;
+}
+function tips(p){
+  p.tips31=p.tips31||{};
+  const t=p.tips31;
+  t.fechas=t.fechas||[];            /* cumpleaños/aniversarios propios */
+  t.escuela=t.escuela||{nombre:"",colonia:"",equipos:[]};
+  t.invita=t.invita||{lista:[],reclamados:0,mes:"",reclamosMes:0};
+  t.versiones=t.versiones||0;
+  return t;
+}
+function goTab(tab,targetId){
+  try{showTab(tab);}catch(e){
+    const b=q('nav.tabs button[data-tab="'+tab+'"]'); if(b)b.click();
+  }
+  setTimeout(()=>{const t=$(targetId); if(t)t.scrollIntoView({behavior:"smooth",block:"start"});},180);
+}
+function sealHTML(song){
+  const p=prof(); if(!p||!song) return "";
+  const autor=p.name||"Autor";
+  const voz=p.voice&&p.voice.active
+    ? "🟢 Voz autorizada por "+esc(autor)+" (semáforo de permiso encendido)"
+    : "⚪ Sin voz clonada: base y letra demo, nadie imitado";
+  return '<div class="trust31" style="border:1px solid rgba(255,194,51,.55);border-radius:16px;'
+    +'padding:12px 14px;margin-top:10px;background:rgba(255,194,51,.07);line-height:1.55">'
+    +'<b>🛡️ Sello de confianza</b><br>'
+    +'<span class="small">'+voz+'<br>'
+    +'✍️ Autor: '+esc(autor)+' · 🎤 Artista virtual original: '+esc(song.artist||"")+'<br>'
+    +'🤖 Producción: Mi Artista Virtual, asistida por IA · crédito bonito y discreto<br>'
+    +'📜 Clave de autoría: '+esc(song.cert||"—")+' · © 2026 Héctor Valencia</span></div>';
+}
+function shareText(song){
+  const p=prof();
+  return "🎤 Mi canción «"+song.title+"» · "+(song.artist||"")+" ("+(song.genre||"")+")\n"
+    +(p?("Autor: "+p.name+" · "):"")+"Artista virtual original · Producción: Mi Artista Virtual, asistida por IA · "
+    +((p&&p.voice&&p.voice.active)?"Voz autorizada":"Sin voz clonada")+"\n"
+    +"🛡️ Sello de confianza y autoría en la app.\nEscúchala y crea la tuya: "+APP_URL;
+}
+
+/* ---------- Hub v3.1 ---------- */
+function buildHub31(){
+  const hub30=$("hub30"); if(!hub30||$("hub31"))return;
+  const hub=document.createElement("div"); hub.className="card"; hub.id="hub31";
+  hub.innerHTML=
+   '<h2>💡 Novedades v3.1 · tips para crecer</h2>'
+  +'<p class="small">Lo nuevo, listo para usar. Lo que vive en tu celular se dice claro; '
+  +'lo que un día validará el servidor también. En prueba no se cobra y el 👑 pase libre del dueño sigue igual.</p>'
+  +'<div class="hubgrid">'
+  +'<button class="hubbtn" data-go31="crear:tips31Crear"><span class="ic">🎧</span>Escucha 30 s antes de publicar<small>No gastes tu canción a ciegas</small></button>'
+  +'<button class="hubbtn" data-go31="crear:tips31Crear"><span class="ic">🔁</span>Otra versión con un toque<small>Mismo tema, otro ritmo</small></button>'
+  +'<button class="hubbtn" data-go31="inicio:fechas31"><span class="ic">📅</span>Fechas que venden solas<small>Recordatorio amable</small></button>'
+  +'<button class="hubbtn" data-go31="inicio:escuelaCard"><span class="ic">🏫</span>Escuela y barrio<small>Retos por colonia</small></button>'
+  +'<button class="hubbtn" data-go31="planes:invita31"><span class="ic">🤝</span>Invita y gana<small>Canción corta, con tope justo</small></button>'
+  +'<button class="hubbtn" data-go31="crear:tips31Crear"><span class="ic">🛡️</span>Sello de confianza<small>Permiso · autoría · crédito IA</small></button>'
+  +'<button class="hubbtn" data-go31="crear:comparte31"><span class="ic">📲</span>Compartir bonito<small>WhatsApp · Facebook · TikTok</small></button>'
+  +'<button class="hubbtn" data-go31="inicio:ayudaVoz31"><span class="ic">💬</span>Ayuda por voz<small>Te lo leo y me hablas</small></button>'
+  +'</div>';
+  hub30.insertAdjacentElement("afterend",hub);
+  qa("#hub31 [data-go31]").forEach(b=>b.onclick=()=>{
+    const [tab,id]=b.dataset.go31.split(":"); goTab(tab,id);});
+}
+
+/* ---------- 1+2+6) Escucha 30 s · Otra versión · Sello ---------- */
+let previewTimer=null, previewLeft=0, previewSongId="";
+function refreshTipsCrear(){
+  const song=songNow(); const box=$("tips31Song"); if(!box)return;
+  if(!song){
+    box.innerHTML='<p class="small">Primero crea tu canción arriba y aquí la escuchas 30 segundos, '
+      +'le sacas otra versión y revisas su sello antes de publicar. 🎼</p>';
+    return;
+  }
+  box.innerHTML='<p class="small"><b>🎵 '+esc(song.title)+'</b> · '+esc(song.genre)+' · '+esc(song.artist)+'</p>'
+    +sealHTML(song)
+    +(song.publishedLocal?'<p class="tiny">✅ Marcada como publicada en este celular. Compartirla ya es decisión tuya.</p>':"");
+  const pub=$("btnPublish31");
+  if(pub)pub.disabled=!(previewSongId===song.id&&$("chkEscuche31")&&$("chkEscuche31").checked
+    &&$("chkPermiso31")&&$("chkPermiso31").checked);
+}
+function buildCrear31(){
+  const res=$("resultCard"); if(!res||$("tips31Crear"))return;
+  const card=document.createElement("div"); card.className="card"; card.id="tips31Crear";
+  card.innerHTML=
+   '<h2>🎧 Escucha 30 segundos antes de publicar</h2>'
+  +'<p class="small">Escucha la probadita gratis, revisa el sello y solo publica si te gusta. '
+  +'Así nadie gasta su canción a ciegas. La base es demo local; la voz cantada con IA real sigue apagada.</p>'
+  +'<div id="tips31Song"></div>'
+  +'<div style="height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0">'
+  +'<div id="previewBar31" style="height:100%;width:0;background:linear-gradient(90deg,#ffc233,#ff2e88);transition:width .5s"></div></div>'
+  +'<p class="tiny" id="previewMsg31">Sin escucha todavía.</p>'
+  +'<div class="btnrow"><button class="btn gold" id="btnPreview31">🎧 Escuchar 30 s</button>'
+  +'<button class="btn ghost" id="btnPreviewStop31">⏹️ Detener</button></div>'
+  +'<label style="display:block;margin-top:12px"><input type="checkbox" id="chkEscuche31"> Ya la escuché y me gusta ✅</label>'
+  +'<label style="display:block;margin-top:6px"><input type="checkbox" id="chkPermiso31"> La voz/cara es mía o tengo permiso claro, y la letra es mía o autorizada 🛡️</label>'
+  +'<div class="btnrow"><button class="btn cyan" id="btnPublish31" disabled>🚀 Publicar en mi biblioteca</button></div>'
+  +'<p class="tiny">Publicar aquí la marca lista en tu celular y te deja compartirla bonito abajo. '
+  +'Subirla a plataformas del mundo llega con la distribuidora; no se finge.</p>'
+  +'<h3 style="margin-top:18px">🔁 Otra versión con un toque</h3>'
+  +'<p class="small">Mismo tema y letra, otro ritmo y género, sin empezar de cero. '
+  +'En prueba es gratis; cuando haya cobro real, la versión extra es $19 y el 👑 dueño no paga con su pase libre. '
+  +'Tope sano: 5 versiones por canción para cuidar costos.</p>'
+  +'<div class="btnrow"><button class="btn gold" id="btnOtraVersion31">🔁 Otra versión, otro ritmo</button></div>'
+  +'<p class="tiny" id="otraMsg31"></p>';
+  res.insertAdjacentElement("afterend",card);
+
+  const share=document.createElement("div"); share.className="card"; share.id="comparte31";
+  share.innerHTML=
+   '<h2>📲 Compartir bonito</h2>'
+  +'<p class="small">Portada + texto con sello de confianza y link de la app, listo para tu gente. '
+  +'En TikTok se descarga la portada y se copia el texto para pegarlo al subir tu video.</p>'
+  +'<div class="btnrow"><button class="btn gold" data-share31="wa">💬 WhatsApp</button>'
+  +'<button class="btn cyan" data-share31="fb">📘 Facebook</button></div>'
+  +'<div class="btnrow"><button class="btn ghost" data-share31="tt">🎵 TikTok (portada + texto)</button>'
+  +'<button class="btn ghost" data-share31="copy">📋 Copiar texto</button></div>'
+  +'<div class="btnrow"><button class="btn ghost" data-share31="cover">🖼️ Descargar portada</button></div>'
+  +'<p class="tiny" id="shareMsg31"></p>';
+  card.insertAdjacentElement("afterend",share);
+
+  on("btnPreview31","click",()=>{
+    const song=songNow();
+    if(!song){toast("Primero crea tu canción 🎼");return;}
+    try{startAudio(song,true);}catch(e){}
+    previewSongId=song.id; previewLeft=30;
+    clearInterval(previewTimer);
+    const tick=()=>{
+      const bar=$("previewBar31"),msg=$("previewMsg31");
+      if(bar)bar.style.width=((30-previewLeft)/30*100)+"%";
+      if(msg)msg.textContent=previewLeft>0
+        ? "🎧 Escuchando tu probadita… quedan "+previewLeft+" s"
+        : "✅ Probadita terminada. Si te gustó, marca las casillas y publica.";
+      if(previewLeft<=0){clearInterval(previewTimer);previewTimer=null;refreshTipsCrear();return;}
+      previewLeft--;
+    };
+    tick(); previewTimer=setInterval(tick,1000);
+    refreshTipsCrear();
+  });
+  on("btnPreviewStop31","click",()=>{
+    clearInterval(previewTimer);previewTimer=null;
+    try{stopAudio();}catch(e){}
+    const msg=$("previewMsg31"); if(msg)msg.textContent="⏹️ Escucha detenida. Puedes volver a darle cuando quieras.";
+  });
+  ["chkEscuche31","chkPermiso31"].forEach(id=>on(id,"change",refreshTipsCrear));
+  on("btnPublish31","click",()=>{
+    const song=songNow(); if(!song)return;
+    song.publishedLocal=true; song.publishedAt=new Date().toISOString().slice(0,10);
+    try{save();}catch(e){}
+    refreshTipsCrear();
+    toast("🚀 «"+song.title+"» publicada en tu biblioteca, con su sello 🛡️");
+    goTab("crear","comparte31");
+  });
+  on("btnOtraVersion31","click",()=>{
+    const p=prof(), song=songNow();
+    if(!p||!song){toast("Primero crea tu canción 🎼");return;}
+    const baseTitle=song.title.replace(/\s*\(versión [^)]*\)\s*$/,"");
+    const hermanas=p.songs.filter(s=>s.title.replace(/\s*\(versión [^)]*\)\s*$/,"")===baseTitle).length;
+    if(hermanas>5){$("otraMsg31").textContent="Tope sano alcanzado: ya hay 5 versiones de esta canción. Cuida tu bolsillo, socio 💛";return;}
+    const gi=GENRES.indexOf(song.genre);
+    const genre=GENRES[(gi+1)%GENRES.length];
+    const tempo=Math.max(60,Math.min(160,(song.tempo||90)+(genre==="Cumbia"||genre==="Banda"?14:-10)));
+    const prog=(typeof PROGS!=="undefined"&&PROGS[genre])?PROGS[genre][0]:(song.chords||[]);
+    const v=JSON.parse(JSON.stringify(song));
+    v.id=uid(); v.genre=genre; v.tempo=tempo; v.chords=prog;
+    v.title=baseTitle+" (versión "+genre+")";
+    v.date=today(); v.publishedLocal=false;
+    v.cert="MAV-"+uid().slice(0,8).toUpperCase();
+    v.hash=hashStr(v.title+v.lyrics+v.artist+v.date);
+    p.songs.unshift(v); tips(p).versiones++;
+    try{save();}catch(e){}
+    try{currentSong=v;showResult(v);refreshLibrary();refreshEnsayoList();}catch(e){}
+    previewSongId=""; 
+    const c1=$("chkEscuche31"),c2=$("chkPermiso31");
+    if(c1)c1.checked=false; if(c2)c2.checked=false;
+    refreshTipsCrear();
+    $("otraMsg31").textContent="🔁 Nueva versión "+genre+" a "+tempo+" de tempo, guardada en tu biblioteca. "
+      +(owner31()?"Con tu pase libre del dueño, sin cobro 👑":"En prueba gratis; con cobro real sería versión extra $19.");
+    toast("🔁 Otra versión lista: "+genre);
+  });
+  qa("[data-share31]").forEach(b=>b.onclick=async()=>{
+    const song=songNow(); const msg=$("shareMsg31");
+    if(!song){toast("Primero crea tu canción 🎼");return;}
+    const text=shareText(song), kind=b.dataset.share31;
+    if(kind==="wa")window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+    else if(kind==="fb")window.open("https://www.facebook.com/sharer/sharer.php?u="
+      +encodeURIComponent(APP_URL)+"&quote="+encodeURIComponent(text),"_blank");
+    else if(kind==="copy"||kind==="tt"){
+      try{await navigator.clipboard.writeText(text);}catch(e){}
+      if(kind==="tt"){
+        try{const c=coverCanvas(song,false);
+          c.toBlob(bl=>{if(bl){const a=document.createElement("a");
+            a.href=URL.createObjectURL(bl);a.download="portada-"+song.title+".png";a.click();
+            setTimeout(()=>URL.revokeObjectURL(a.href),4000);}});}catch(e){}
+        if(msg)msg.textContent="🎵 Portada descargada y texto copiado. En TikTok sube tu video, pega el texto y listo.";
+      }else if(msg)msg.textContent="📋 Texto copiado, con sello y link. Pégalo donde quieras.";
+      toast("📋 Texto listo para compartir");
+    }
+    else if(kind==="cover"){
+      try{const c=coverCanvas(song,false);
+        c.toBlob(bl=>{if(bl){const a=document.createElement("a");
+          a.href=URL.createObjectURL(bl);a.download="portada-"+song.title+".png";a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href),4000);}});}catch(e){}
+      if(msg)msg.textContent="🖼️ Portada descargada con tu canción y su sello.";
+    }
+  });
+  refreshTipsCrear();
+  setInterval(refreshTipsCrear,2500);
+}
+/* Sello en cada canción de la biblioteca */
+function sealLibrary(){
+  const list=$("libList"); if(!list)return;
+  const paint=()=>{
+    const p=prof(); if(!p)return;
+    qa("#libList .songitem").forEach((el,i)=>{
+      if(el.querySelector(".trust31"))return;
+      const song=p.songs[i]; if(!song)return;
+      const d=document.createElement("div"); d.innerHTML=sealHTML(song);
+      el.appendChild(d.firstChild);
+    });
+  };
+  new MutationObserver(paint).observe(list,{childList:true});
+  paint();
+}
+
+/* ---------- 3) Fechas que venden solas ---------- */
+const FECHAS_FIJAS=[
+  {m:2,d:14,ic:"💘",name:"San Valentín",idea:"canción de amor para tu pareja"},
+  {m:5,d:10,ic:"💐",name:"Día de las Madres",idea:"serenata para mamá"},
+  {m:5,d:15,ic:"🍎",name:"Día del Maestro",idea:"canción de gracias para tu maestro"},
+  {m:6,d:21,ic:"👨",name:"Día del Padre (aprox.)",idea:"canción para papá, confirma el domingo"},
+  {m:9,d:16,ic:"🇲🇽",name:"Independencia de México",idea:"canción mexicana para la fiesta"},
+  {m:11,d:2,ic:"🕯️",name:"Día de Muertos",idea:"canción de recuerdo con respeto"},
+  {m:12,d:12,ic:"🌹",name:"Día de la Virgen de Guadalupe",idea:"canción de fe, con respeto"},
+  {m:12,d:24,ic:"🎄",name:"Nochebuena",idea:"villancico de tu familia"},
+  {m:12,d:31,ic:"🎆",name:"Fin de año",idea:"canción de metas para el año nuevo"}
+];
+function nextDate(m,d){
+  const now=new Date(); let y=now.getFullYear();
+  let dt=new Date(y,m-1,d);
+  const hoy=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(dt<hoy)dt=new Date(y+1,m-1,d);
+  return dt;
+}
+function diasPara(dt){
+  const hoy=new Date(); const h=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
+  return Math.round((dt-h)/86400000);
+}
+function icsFor(name,dt){
+  const pad=n=>String(n).padStart(2,"0");
+  const f=dt.getFullYear()+pad(dt.getMonth()+1)+pad(dt.getDate());
+  return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Mi Artista Virtual//ES\r\nBEGIN:VEVENT\r\n"
+    +"UID:"+f+"-"+Math.random().toString(36).slice(2)+"@mi-artista-virtual\r\n"
+    +"DTSTART;VALUE=DATE:"+f+"\r\nSUMMARY:🎤 "+name+" · prepara tu canción en Mi Artista Virtual\r\n"
+    +"DESCRIPTION:Crea tu canción con tiempo en "+APP_URL+"\r\nBEGIN:VALARM\r\nTRIGGER:-P3D\r\n"
+    +"ACTION:DISPLAY\r\nDESCRIPTION:En 3 días es "+name+": prepara tu canción 🎤\r\nEND:VALARM\r\n"
+    +"END:VEVENT\r\nEND:VCALENDAR";
+}
+function dlText(name,text,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function refreshFechas(){
+  const box=$("fechasList31"); if(!box)return;
+  const p=prof(); const propias=p?tips(p).fechas:[];
+  const all=FECHAS_FIJAS.map(f=>({ic:f.ic,name:f.name,idea:f.idea,dt:nextDate(f.m,f.d),propia:false}))
+    .concat(propias.map(f=>{
+      const parts=(f.fecha||"").split("-"); const m=+parts[1],d=+parts[2];
+      return {ic:"🎂",name:f.nombre,idea:f.idea||"canción de cumpleaños o aniversario",
+        dt:(m&&d)?nextDate(m,d):new Date(),propia:true,id:f.id};
+    }))
+    .sort((a,b)=>a.dt-b.dt);
+  const cerca=all.filter(f=>diasPara(f.dt)<=14);
+  const alert=$("fechasAlert31");
+  if(alert)alert.innerHTML=cerca.length
+    ? "⏰ <b>Se acerca:</b> "+cerca.map(f=>f.ic+" "+esc(f.name)+" en "+diasPara(f.dt)+" día(s)").join(" · ")
+      +". Prepárala con tiempo y sin carreras."
+    : "Sin fechas en los próximos 14 días. Igual puedes ir preparando la tuya. 🎼";
+  box.innerHTML=all.map((f,i)=>{
+    const dias=diasPara(f.dt);
+    const fecha=f.dt.toLocaleDateString("es-MX",{day:"numeric",month:"long"});
+    return '<div class="songitem"><h3>'+f.ic+" "+esc(f.name)+'</h3>'
+      +'<p class="tiny">'+fecha+" · faltan "+dias+" día(s) · Idea: "+esc(f.idea)+"</p>"
+      +'<div class="btnrow"><button class="iconbtn" data-fecha-crear="'+i+'">🎤 Crear esta canción</button>'
+      +'<button class="iconbtn" data-fecha-ics="'+i+'">📅 Recordatorio</button>'
+      +(f.propia?'<button class="iconbtn" data-fecha-del="'+esc(f.id||"")+'">🗑️ Quitar</button>':"")
+      +"</div></div>";
+  }).join("");
+  qa("[data-fecha-crear]").forEach(b=>b.onclick=()=>{
+    const f=all[+b.dataset.fechaCrear];
+    goTab("crear","songTheme");
+    setTimeout(()=>{const t=$("songTheme");
+      if(t){t.value="Canción para "+f.name+": "+f.idea+", con cariño de Tampico";
+        t.focus();}},260);
+    toast("✍️ Tema listo: dale crear a tu canción de "+f.name);
+  });
+  qa("[data-fecha-ics]").forEach(b=>b.onclick=()=>{
+    const f=all[+b.dataset.fechaIcs];
+    dlText("recordatorio-"+f.name.replace(/[^\p{L}\p{N}]+/gu,"-")+".ics",icsFor(f.name,f.dt),"text/calendar");
+    toast("📅 Recordatorio descargado: ábrelo y queda en tu calendario");
+  });
+  qa("[data-fecha-del]").forEach(b=>b.onclick=()=>{
+    const p2=prof(); if(!p2)return;
+    tips(p2).fechas=tips(p2).fechas.filter(x=>x.id!==b.dataset.fechaDel);
+    try{save();}catch(e){} refreshFechas();
+  });
+}
+function buildFechas(){
+  const anchor=$("datesCard")||$("seasonCard")||$("hub31"); if(!anchor||$("fechas31"))return;
+  const card=document.createElement("div"); card.className="card"; card.id="fechas31";
+  card.innerHTML=
+   '<h2>📅 Fechas que venden solas</h2>'
+  +'<p class="small">Día de las Madres, San Valentín, cumpleaños… la app te avisa aquí con tiempo '
+  +'y te descarga un recordatorio para tu calendario. Sin spam y sin cobrarte por avisar.</p>'
+  +'<p class="small" id="fechasAlert31"></p>'
+  +'<div id="fechasList31"></div>'
+  +'<h3 style="margin-top:16px">🎂 Agrega tu fecha</h3>'
+  +'<label for="fechaNombre31">¿De quién o de qué?</label>'
+  +'<input type="text" id="fechaNombre31" placeholder="Ej. Cumpleaños de mamá">'
+  +'<label for="fechaDia31">Día y mes</label>'
+  +'<input type="date" id="fechaDia31">'
+  +'<div class="btnrow"><button class="btn gold" id="btnFechaAdd31">➕ Guardar mi fecha</button></div>'
+  +'<p class="tiny">Tus fechas viven en tu celular. El aviso con la app cerrada llega cuando se conecten '
+  +'las notificaciones del servidor; el recordatorio de calendario sí suena en tu celular.</p>';
+  anchor.insertAdjacentElement("afterend",card);
+  on("btnFechaAdd31","click",()=>{
+    const p=prof(); if(!p){toast("Entra primero con tu usuario 🎤");return;}
+    const nombre=($("fechaNombre31").value||"").trim();
+    const fecha=$("fechaDia31").value;
+    if(!nombre||!fecha){toast("Escribe el nombre y elige el día 🎂");return;}
+    tips(p).fechas.push({id:uid(),nombre:nombre,fecha:fecha,idea:"canción especial para "+nombre});
+    try{save();}catch(e){}
+    $("fechaNombre31").value=""; refreshFechas();
+    toast("🎂 Fecha guardada: te aviso aquí cuando se acerque");
+  });
+  refreshFechas();
+}
+
+/* ---------- 4) Escuela y barrio: panel maestro sencillo ---------- */
+function retoSemana(){
+  const temas=["Canción para mi colonia 🏘️","Himno de mi escuela 🏫","Porra de mi equipo ⚽",
+    "Canción para la playa Miramar 🏖️","Canción de lucha y superación 💪","Canción para mamá 💐",
+    "Canción del jaibo orgulloso 🦀","Canción para mi negocio del barrio 🏪"];
+  const now=new Date();
+  const semana=Math.floor((now-new Date(now.getFullYear(),0,1))/604800000);
+  return temas[semana%temas.length];
+}
+function refreshEscuela(){
+  const box=$("escuelaList31"); if(!box)return;
+  const p=prof(); const e=p?tips(p).escuela:{equipos:[]};
+  const reto=$("retoSemana31");
+  if(reto)reto.innerHTML="🏆 <b>Reto de esta semana:</b> "+esc(retoSemana())
+    +" · Cada equipo sube su canción y el maestro marca puntos aquí.";
+  const list=[...(e.equipos||[])].sort((a,b)=>b.puntos-a.puntos);
+  box.innerHTML=list.length?list.map((t,i)=>
+    '<div class="songitem"><h3>'+(i===0?"🥇":i===1?"🥈":i===2?"🥉":"🎤")+" "+esc(t.nombre)+'</h3>'
+    +'<p class="tiny">'+esc(t.colonia||e.colonia||"")+" · "+t.puntos+" punto(s) · "+(t.canciones||0)+" canción(es)</p>"
+    +'<div class="btnrow"><button class="iconbtn" data-eq-mas="'+esc(t.id)+'">➕ Punto</button>'
+    +'<button class="iconbtn" data-eq-cancion="'+esc(t.id)+'">🎵 Canción lista</button>'
+    +'<button class="iconbtn" data-eq-del="'+esc(t.id)+'">🗑️ Quitar</button></div></div>'
+  ).join(""):'<p class="small">Todavía no hay equipos. Agrega el primero, maestro. 🏫</p>';
+  const act=(id,fn)=>{const p2=prof(); if(!p2)return;
+    const t=tips(p2).escuela.equipos.find(x=>x.id===id); if(!t)return;
+    fn(t); try{save();}catch(e){} refreshEscuela();};
+  qa("[data-eq-mas]").forEach(b=>b.onclick=()=>act(b.dataset.eqMas,t=>t.puntos++));
+  qa("[data-eq-cancion]").forEach(b=>b.onclick=()=>act(b.dataset.eqCancion,t=>{
+    t.canciones=(t.canciones||0)+1; t.puntos+=10;
+    toast("🎵 +10 puntos para "+t.nombre);}));
+  qa("[data-eq-del]").forEach(b=>b.onclick=()=>{
+    const p2=prof(); if(!p2)return;
+    tips(p2).escuela.equipos=tips(p2).escuela.equipos.filter(x=>x.id!==b.dataset.eqDel);
+    try{save();}catch(e){} refreshEscuela();});
+}
+function buildEscuela(){
+  const card=$("escuelaCard"); if(!card||$("escuelaPanel31"))return;
+  const d=document.createElement("div"); d.id="escuelaPanel31";
+  d.innerHTML=
+   '<h3 style="margin-top:18px">👩‍🏫 Panel sencillo del maestro</h3>'
+  +'<p class="small" id="retoSemana31"></p>'
+  +'<label for="eqNombre31">Equipo, salón o colonia</label>'
+  +'<input type="text" id="eqNombre31" placeholder="Ej. 5.º A · Colonia Tampico Altamira">'
+  +'<div class="btnrow"><button class="btn cyan" id="btnEqAdd31">➕ Agregar equipo</button>'
+  +'<button class="btn ghost" id="btnEqExport31">📋 Copiar ranking</button></div>'
+  +'<div id="escuelaList31"></div>'
+  +'<p class="tiny">Ranking honesto de este celular: sirve para tu salón o colonia hoy. '
+  +'El torneo entre escuelas y colonias con servidor se enciende cuando se conecte esa parte; no se inventan ganadores.</p>';
+  card.appendChild(d);
+  on("btnEqAdd31","click",()=>{
+    const p=prof(); if(!p){toast("Entra primero con tu usuario 🎤");return;}
+    const nombre=($("eqNombre31").value||"").trim();
+    if(!nombre){toast("Escribe el nombre del equipo 🏫");return;}
+    tips(p).escuela.equipos.push({id:uid(),nombre:nombre,colonia:"",puntos:0,canciones:0});
+    try{save();}catch(e){} $("eqNombre31").value=""; refreshEscuela();
+  });
+  on("btnEqExport31","click",async()=>{
+    const p=prof(); if(!p)return;
+    const list=[...tips(p).escuela.equipos].sort((a,b)=>b.puntos-a.puntos);
+    const text="🏆 Ranking escuela/barrio · Mi Artista Virtual\nReto: "+retoSemana()+"\n"
+      +list.map((t,i)=>(i+1)+". "+t.nombre+" — "+t.puntos+" puntos").join("\n")
+      +"\nCrea la canción de tu equipo: "+APP_URL;
+    try{await navigator.clipboard.writeText(text);toast("📋 Ranking copiado para compartir");}catch(e){
+      window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");}
+  });
+  refreshEscuela();
+}
+
+/* ---------- 5) Invita y gana, sin perder dinero ---------- */
+function inviteCode(p){
+  return "MAV-"+hashStr((p.name||"")+(p.id||"")).slice(0,6).toUpperCase();
+}
+function refreshInvita(){
+  const box=$("invitaInfo31"); if(!box)return;
+  const p=prof(); if(!p){box.innerHTML='<p class="small">Entra con tu usuario para ver tu código.</p>';return;}
+  const inv=tips(p).invita;
+  const mes=new Date().toISOString().slice(0,7);
+  if(inv.mes!==mes){inv.mes=mes;inv.reclamosMes=0;}
+  const ganadas=Math.floor(inv.lista.length/3);
+  const porReclamar=Math.max(0,ganadas-inv.reclamados);
+  box.innerHTML='<p class="small">Tu código: <b>'+inviteCode(p)+'</b> · Amigos registrados aquí: <b>'
+    +inv.lista.length+'</b> · Canciones cortas por reclamar: <b>'+porReclamar+'</b></p>'
+    +'<p class="tiny">Regla justa: cada 3 amigos que entran con tu código ganas 1 canción corta demo. '
+    +'Tope: 2 reclamos al mes por persona, para que nadie abuse ni la app pierda dinero. '
+    +'Hoy el registro es en tu celular; la validación entre celulares llega con el servidor.</p>';
+  const btn=$("btnInvitaClaim31");
+  if(btn)btn.disabled=!(porReclamar>0&&inv.reclamosMes<2);
+}
+function buildInvita(){
+  const anchor=$("referralCard")||$("planCards"); if(!anchor||$("invita31"))return;
+  const card=document.createElement("div"); card.className="card"; card.id="invita31";
+  card.innerHTML=
+   '<h2>🤝 Invita y gana</h2>'
+  +'<p class="small">Trae a tu gente y gana una canción corta. Sin trucos: premio chico, tope claro '
+  +'y nadie pierde dinero.</p>'
+  +'<div id="invitaInfo31"></div>'
+  +'<div class="btnrow"><button class="btn gold" id="btnInvitaShare31">💬 Invitar por WhatsApp</button>'
+  +'<button class="btn ghost" id="btnInvitaCopy31">📋 Copiar mi invitación</button></div>'
+  +'<label for="invitaNombre31">Amigo que ya entró con tu código</label>'
+  +'<input type="text" id="invitaNombre31" placeholder="Nombre de tu amigo">'
+  +'<div class="btnrow"><button class="btn cyan" id="btnInvitaAdd31">✅ Registrar amigo</button>'
+  +'<button class="btn gold" id="btnInvitaClaim31" disabled>🎁 Reclamar canción corta</button></div>'
+  +'<p class="tiny" id="invitaMsg31"></p>';
+  anchor.insertAdjacentElement("afterend",card);
+  const inviteText=()=>{
+    const p=prof(); const code=p?inviteCode(p):"MAV";
+    return "🎤 Te invito a Mi Artista Virtual: crea tu cantante virtual original y tu canción desde tu historia. "
+      +"Entra con mi código "+code+": "+APP_URL+"?inv="+code+" · © Héctor Valencia, de Tampico 💛";
+  };
+  on("btnInvitaShare31","click",()=>{
+    window.open("https://wa.me/?text="+encodeURIComponent(inviteText()),"_blank");});
+  on("btnInvitaCopy31","click",async()=>{
+    try{await navigator.clipboard.writeText(inviteText());toast("📋 Invitación copiada");}catch(e){}});
+  on("btnInvitaAdd31","click",()=>{
+    const p=prof(); if(!p)return;
+    const nombre=($("invitaNombre31").value||"").trim();
+    if(!nombre){toast("Escribe el nombre de tu amigo 🤝");return;}
+    const inv=tips(p).invita;
+    if(inv.lista.some(x=>x.nombre.toLowerCase()===nombre.toLowerCase())){
+      $("invitaMsg31").textContent="Ese amigo ya está registrado. Sin duplicados, socio. 😉";return;}
+    inv.lista.push({nombre:nombre,fecha:new Date().toISOString().slice(0,10)});
+    try{save();}catch(e){} $("invitaNombre31").value="";
+    refreshInvita();
+    $("invitaMsg31").textContent="✅ "+nombre+" registrado. Van "+inv.lista.length+" de 3 para tu canción corta.";
+  });
+  on("btnInvitaClaim31","click",()=>{
+    const p=prof(); if(!p)return;
+    const inv=tips(p).invita;
+    const ganadas=Math.floor(inv.lista.length/3);
+    if(ganadas-inv.reclamados<=0||inv.reclamosMes>=2)return;
+    inv.reclamados++; inv.reclamosMes++;
+    p.credits=p.credits||{preview:0,bases:0,full:0};
+    p.credits.preview=(p.credits.preview||0)+1;
+    p.credits.bases=(p.credits.bases||0)+1;
+    try{save();refreshCredits();}catch(e){}
+    refreshInvita();
+    $("invitaMsg31").textContent="🎁 ¡Ganaste tu canción corta! Quedó en tus créditos de probadita y base.";
+    toast("🎁 Canción corta ganada, socio");
+  });
+  refreshInvita();
+}
+
+/* ---------- 8) Ayuda por voz ---------- */
+const AYUDA={
+  crear:"Para crear tu canción: ve a Crear, cuéntame tu historia, elige género y toca crear. Luego escúchala treinta segundos antes de publicar.",
+  publicar:"Antes de publicar escucha la probadita de treinta segundos, marca que te gustó y que tienes permiso de la voz. Así nadie gasta su canción a ciegas.",
+  dueno:"El dueño entra con el botón Soy el dueño y su PIN. Con eso tiene pase libre total, sin cobro, y solo él cambia precios.",
+  fechas:"En Fechas que venden solas la app te avisa del Día de las Madres, San Valentín y tus cumpleaños, con recordatorio para tu calendario.",
+  invita:"En Invita y gana, cada tres amigos que entran con tu código ganas una canción corta, con tope de dos al mes.",
+  compartir:"En Compartir bonito mandas tu canción por WhatsApp o Facebook, y para TikTok descargas la portada con el texto copiado.",
+  permiso:"Solo se usa voz y cara propia o con permiso claro de la persona. Nada de imitar artistas. Cada canción lleva su sello de confianza."
+};
+function speak31(text){
+  try{
+    if(!("speechSynthesis" in window)){toast("Tu celular no dejó leer en voz alta 😅");return;}
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="es-MX"; u.rate=0.98;
+    const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith("es"));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function buildAyudaVoz(){
+  const anchor=$("abuelosCard")||$("hub31"); if(!anchor||$("ayudaVoz31"))return;
+  const card=document.createElement("div"); card.className="card"; card.id="ayudaVoz31";
+  card.innerHTML=
+   '<h2>💬 Ayuda por voz</h2>'
+  +'<p class="small">Para quien no le gusta leer mucho: toca un tema y te lo leo, '
+  +'o háblame y te llevo a donde necesitas.</p>'
+  +'<div class="chips">'
+  +'<button class="chip" data-ayuda31="crear">🎤 Crear canción</button>'
+  +'<button class="chip" data-ayuda31="publicar">🎧 Antes de publicar</button>'
+  +'<button class="chip" data-ayuda31="dueno">👑 Soy el dueño</button>'
+  +'<button class="chip" data-ayuda31="fechas">📅 Fechas</button>'
+  +'<button class="chip" data-ayuda31="invita">🤝 Invita y gana</button>'
+  +'<button class="chip" data-ayuda31="compartir">📲 Compartir</button>'
+  +'<button class="chip" data-ayuda31="permiso">🛡️ Permisos</button>'
+  +'</div>'
+  +'<div class="btnrow"><button class="btn gold" id="btnHablar31">🎙️ Háblame: «crear», «fechas», «dueño»…</button>'
+  +'<button class="btn ghost" id="btnCallar31">🔇 Detener voz</button></div>'
+  +'<p class="tiny" id="ayudaMsg31">La voz de ayuda es la de tu celular. Si tu navegador no escucha, usa los botones de arriba.</p>';
+  anchor.insertAdjacentElement("afterend",card);
+  qa("[data-ayuda31]").forEach(b=>b.onclick=()=>{
+    const text=AYUDA[b.dataset.ayuda31];
+    $("ayudaMsg31").textContent="🔊 "+text;
+    speak31(text);
+  });
+  on("btnCallar31","click",()=>{try{speechSynthesis.cancel();}catch(e){}});
+  on("btnHablar31","click",()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const msg=$("ayudaMsg31");
+    if(!SR){msg.textContent="Tu navegador no escucha voz aquí. Toca un tema de arriba y te lo leo. 💬";return;}
+    const rec=new SR(); rec.lang="es-MX"; rec.interimResults=false;
+    msg.textContent="🎙️ Te escucho… di: crear, fechas, dueño, invita, compartir o ayuda.";
+    rec.onresult=ev=>{
+      const said=(ev.results[0][0].transcript||"").toLowerCase();
+      msg.textContent="Escuché: «"+said+"»";
+      if(said.includes("crear")||said.includes("canción")||said.includes("cancion"))goTab("crear","tips31Crear");
+      else if(said.includes("fecha")||said.includes("cumple"))goTab("inicio","fechas31");
+      else if(said.includes("dueño")||said.includes("dueno"))goTab("planes","ownerCard");
+      else if(said.includes("invita")||said.includes("gana"))goTab("planes","invita31");
+      else if(said.includes("compart"))goTab("crear","comparte31");
+      else if(said.includes("escuela")||said.includes("barrio"))goTab("inicio","escuelaCard");
+      else if(said.includes("biblioteca"))goTab("biblioteca","libList");
+      else speak31(AYUDA.crear);
+    };
+    rec.onerror=()=>{msg.textContent="No te escuché bien. Inténtalo otra vez o toca un tema. 💬";};
+    try{rec.start();}catch(e){}
+  });
+}
+
+/* ---------- Arranque v3.1 ---------- */
+function init31(){
+  [buildHub31,buildCrear31,sealLibrary,buildFechas,buildEscuela,buildInvita,buildAyudaVoz]
+    .forEach(fn=>{try{fn();}catch(e){}});
+  /* Si entra como invitado por link, se lo decimos claro */
+  try{
+    const inv=new URLSearchParams(location.search).get("inv");
+    if(inv)setTimeout(()=>toast("🤝 Entraste con el código "+inv+". Crea tu artista y tu primera canción 🎤"),900);
+  }catch(e){}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init31);
+else init31();
+})();
+
 
 </script>
 </body>
