@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compila y firma el APK v2.9 sin Gradle: aapt2 + javac + d8 + zipalign + apksigner.
+# Compila y firma el APK v3.0 sin Gradle: aapt2 + javac + d8 + zipalign + apksigner.
 # © 2026 Héctor Valencia. La llave vive fuera del repo; nunca se imprime la contraseña.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

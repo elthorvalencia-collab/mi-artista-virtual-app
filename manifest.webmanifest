@@ -1,9 +1,9 @@
 {
  "name": "Mi Artista Virtual",
  "short_name": "Mi Artista",
- "description": "Tu disquera personal: cantante virtual original con voz autorizada y canciones desde tu historia. © 2026 Héctor Valencia. v2.9 con intro oficial Héctor Valencia v22.4",
+ "description": "Tu disquera personal: cantante virtual original con voz autorizada y canciones desde tu historia. © 2026 Héctor Valencia. v3.0 con intro oficial Héctor Valencia v22.4",
  "lang": "es",
- "version": "2.9",
+ "version": "3.0",
  "start_url": ".",
  "scope": ".",
  "display": "standalone",
