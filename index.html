@@ -1265,7 +1265,7 @@ body.owner-pass #hdrPlan{display:none}
 </section>
 
 <footer>© 2026 Héctor Valencia. Todos los derechos reservados.<br>
-Mi Artista Virtual v3.1 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
+Mi Artista Virtual v3.2 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
 </div>
 
 <nav class="tabs"><div class="in">
@@ -4341,7 +4341,7 @@ async function mavSyncNow(manual){
   if((p.songs||[]).length){
    await mavUpsert("canciones",p.songs.map(song=>({dueno_id:uid,artista_id:artistId,cliente_uuid:song.clienteUuid,
     titulo:song.title||"Sin título",genero:song.genre||"",letra:song.lyrics||"",
-    estado:"borrador",es_publica:false,idioma:"es"})),
+    estado:(song.publishedLocal?"publicada":"borrador"),es_publica:!!song.publishedLocal,idioma:"es"})),
     "dueno_id,cliente_uuid");
   }
   /* La declaración de permiso de voz queda guardada en este celular; el esquema real no trae tabla de permisos. */
@@ -7565,6 +7565,160 @@ function init31(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init31);
 else init31();
+})();
+
+
+/* ===== v3.2 · Servidor conectado: ranking público, referidos y avisos =====
+   © 2026 Héctor Valencia. Lectura pública solo de canciones publicadas
+   (sin correos ni letras). Referidos validados en servidor anti-trampa:
+   un invitado cuenta una sola vez y nadie se invita a sí mismo.
+   Notificaciones en la app con cuenta; aviso con app cerrada queda
+   preparado (suscripción guardada) y se enciende con el enviador push
+   gratuito, sin fingirlo. Pase libre del dueño intacto. */
+(function(){
+"use strict";
+const on=(id,ev,fn)=>{const e=$(id); if(e)e.addEventListener(ev,fn);};
+function prof(){try{return me();}catch(e){return null;}}
+function sesion(){try{return mavSession();}catch(e){return null;}}
+async function api(path,opts){
+  try{return await mavFetch(path,opts||{method:"GET"});}
+  catch(e){return {ok:false,status:0,data:null};}
+}
+function msg32(t){const e=$("msg32"); if(e)e.textContent=t;}
+function filas32(rows,titulo){
+  if(!rows||!rows.length)return '<p class="small">Todavía no hay canciones públicas esta semana. ¡La tuya puede ser la primera! 🎤</p>';
+  return rows.map((r,i)=>'<div class="songitem"><h3>'+(i===0?"🥇":i===1?"🥈":i===2?"🥉":"🎤")+" "
+    +esc(r.titulo||"Sin título")+'</h3><p class="tiny">'
+    +esc(r.artista||"Artista virtual")+" · "+esc(r.genero||"")+" · ❤️ "+(r.likes||0)
+    +(r.autor?" · Autor: "+esc(r.autor):"")+'</p></div>').join("");
+}
+async function cargarPublico32(){
+  const rank=$("ranking32"),pub=$("publicas32");
+  if(rank)rank.innerHTML='<p class="small">Consultando el servidor… 🌐</p>';
+  let r=await api("/rest/v1/v_ranking_publico?select=*&order=likes.desc&limit=10");
+  if(!r.ok)r=await api("/rest/v1/v_ranking_semana_actual?select=*&limit=10");
+  if(rank)rank.innerHTML=r.ok?filas32(r.data)
+    :'<div class="notice warn">El servidor aún no abre la lectura pública del ranking (permiso pendiente en el panel). No invento ganadores: manda el ranking de este celular.</div>';
+  const r2=await api("/rest/v1/v_canciones_publicas_seguras?select=*&order=creado_en.desc&limit=10");
+  if(pub)pub.innerHTML=r2.ok?filas32(r2.data)
+    :'<p class="small">Canciones públicas: lectura segura pendiente de abrir en el servidor. Tus canciones siguen en tu celular y tu respaldo.</p>';
+}
+async function estadoReferidos32(){
+  const box=$("referidos32"); if(!box)return;
+  const ses=sesion(),p=prof();
+  const codigo=p?(p.invite||""):"";
+  if(!ses||!ses.user){
+    box.innerHTML='<p class="small">Tu código: <b>'+esc(codigo)+'</b>. Entra con tu cuenta del servidor (correo) '
+      +'para que tus amigos se validen entre celulares, sin trampa. Sin cuenta, el registro local sigue igual.</p>';
+    return;
+  }
+  const r=await api("/rest/v1/rpc/estado_referidos",{method:"POST",body:"{}"});
+  if(r.ok&&r.data&&r.data.ok){
+    box.innerHTML='<p class="small">Tu código: <b>'+esc(codigo)+'</b> · Amigos validados en servidor: <b>'
+      +r.data.amigos+'</b> · Canciones cortas por reclamar: <b>'+r.data.por_reclamar+'</b> '
+      +'(tope '+r.data.tope_mes+' al mes, llevas '+r.data.reclamos_mes+')</p>';
+    const b=$("btnReclamar32"); if(b)b.disabled=!(r.data.por_reclamar>0&&r.data.reclamos_mes<r.data.tope_mes);
+  }else{
+    box.innerHTML='<p class="small">Tu código: <b>'+esc(codigo)+'</b>. La validación de referidos en servidor '
+      +'está pendiente de encender en el panel; tu registro local sigue contando aquí.</p>';
+  }
+}
+async function registrarCodigo32(codigo){
+  const ses=sesion();
+  if(!ses||!ses.user){msg32("🤝 Código guardado: entra con tu cuenta del servidor y lo validamos entre celulares.");return;}
+  const r=await api("/rest/v1/rpc/registrar_referido",{method:"POST",body:JSON.stringify({p_codigo:codigo})});
+  const d=r.data||{};
+  if(r.ok&&d.ok){msg32("✅ ¡Referido validado en el servidor! Tu amigo ya cuenta, sin duplicados.");try{localStorage.removeItem("mav_inv_pendiente");}catch(e){}}
+  else if(d.motivo==="ya_registrado")msg32("Ese registro ya estaba hecho. Un invitado cuenta una sola vez, socio. 😉");
+  else if(d.motivo==="no_puedes_invitarte")msg32("No puedes invitarte a ti mismo, socio. Comparte tu código con tu gente. 🤝");
+  else if(d.motivo==="codigo_no_existe")msg32("Ese código no existe en el servidor todavía. Revisa que esté bien escrito.");
+  else msg32("La validación en servidor está pendiente de encender en el panel; tu código quedó guardado en este celular.");
+  estadoReferidos32();
+}
+async function cargarAvisos32(){
+  const box=$("avisos32"); if(!box)return;
+  const ses=sesion();
+  if(!ses||!ses.user){
+    box.innerHTML='<p class="small">Entra con tu cuenta del servidor para ver tus avisos aquí: referidos, premios y novedades.</p>';
+    return;
+  }
+  const r=await api("/rest/v1/mav_notificaciones?select=id,tipo,titulo,cuerpo,leida,creado_en&order=creado_en.desc&limit=20");
+  if(!r.ok){
+    box.innerHTML='<p class="small">Avisos en la app: pendientes de encender en el panel del servidor. Nada se pierde en tu celular.</p>';
+    return;
+  }
+  const rows=r.data||[];
+  box.innerHTML=rows.length?rows.map(n=>'<div class="songitem"><h3>'+(n.leida?"":"🔔 ")+esc(n.titulo)
+    +'</h3><p class="tiny">'+esc(n.cuerpo||"")+" · "
+    +esc(new Date(n.creado_en).toLocaleString("es-MX"))+'</p></div>').join("")
+    :'<p class="small">Sin avisos todavía. Cuando un amigo entre con tu código, te aviso aquí. 🔔</p>';
+  const nuevas=rows.filter(n=>!n.leida);
+  if(nuevas.length&&"Notification" in window&&Notification.permission==="granted"){
+    try{const reg=await navigator.serviceWorker.ready;
+      reg.showNotification(nuevas[0].titulo,{body:nuevas[0].cuerpo||"",icon:"icons/icon-192.png"});}catch(e){}
+  }
+  nuevas.forEach(n=>api("/rest/v1/mav_notificaciones?id=eq."+n.id,
+    {method:"PATCH",body:JSON.stringify({leida:true})}));
+}
+function build32(){
+  const hub31=$("hub31"); if(!hub31||$("hub32"))return;
+  const card=document.createElement("div"); card.className="card"; card.id="hub32";
+  card.innerHTML=
+   '<h2>🌐 Novedades v3.2 · servidor conectado</h2>'
+  +'<p class="small">Ranking y canciones públicas del servidor, invita y gana validado entre celulares '
+  +'sin trampa, y tus avisos en la app. Solo se lee lo público: nunca correos, letras ni datos privados.</p>'
+  +'<h3>🏆 Ranking público de la semana</h3><div id="ranking32"></div>'
+  +'<div class="btnrow"><button class="btn cyan" id="btnPublico32">🌐 Actualizar ranking y públicas</button></div>'
+  +'<h3 style="margin-top:16px">🎵 Canciones públicas</h3><div id="publicas32"></div>'
+  +'<h3 style="margin-top:16px">🤝 Invita y gana, validado en servidor</h3>'
+  +'<div id="referidos32"></div>'
+  +'<label for="codigoAmigo32">¿Te invitaron? Escribe el código de tu amigo</label>'
+  +'<input type="text" id="codigoAmigo32" placeholder="Ej. MAV-ABC123">'
+  +'<div class="btnrow"><button class="btn gold" id="btnCodigo32">✅ Validar código</button>'
+  +'<button class="btn cyan" id="btnReclamar32" disabled>🎁 Reclamar en servidor</button></div>'
+  +'<h3 style="margin-top:16px">🔔 Mis avisos</h3><div id="avisos32"></div>'
+  +'<div class="btnrow"><button class="btn ghost" id="btnAvisos32">🔔 Activar avisos en este celular</button></div>'
+  +'<p class="tiny">Derecho, socio: el aviso con la app totalmente cerrada necesita el enviador push del servidor; '
+  +'tu suscripción queda guardada y se enciende gratis, sin fingirlo. Con la app abierta o en segundo plano, el aviso sí suena.</p>'
+  +'<p class="tiny" id="msg32"></p>';
+  hub31.insertAdjacentElement("afterend",card);
+  on("btnPublico32","click",()=>{cargarPublico32();msg32("🌐 Ranking actualizado desde el servidor.");});
+  on("btnCodigo32","click",()=>{
+    const c=($("codigoAmigo32").value||"").trim();
+    if(!c){msg32("Escribe el código de tu amigo 🤝");return;}
+    try{localStorage.setItem("mav_inv_pendiente",c);}catch(e){}
+    registrarCodigo32(c);
+  });
+  on("btnReclamar32","click",async()=>{
+    const r=await api("/rest/v1/rpc/reclamar_referido",{method:"POST",body:"{}"});
+    if(r.ok&&r.data&&r.data.ok){
+      const p=prof();
+      if(p){p.credits=p.credits||{preview:0,bases:0,full:0};
+        p.credits.preview=(p.credits.preview||0)+1;p.credits.bases=(p.credits.bases||0)+1;
+        try{save();refreshCredits();}catch(e){}}
+      msg32("🎁 ¡Premio validado en servidor! Tu canción corta quedó en tus créditos.");
+      toast("🎁 Canción corta ganada y validada");
+    }else msg32("Todavía no hay premio por reclamar en el servidor, socio.");
+    estadoReferidos32();cargarAvisos32();
+  });
+  on("btnAvisos32","click",async()=>{
+    if(!("Notification" in window)){msg32("Este celular no deja avisos del navegador; tus avisos quedan aquí en la app. 🔔");return;}
+    const permiso=await Notification.requestPermission();
+    if(permiso!=="granted"){msg32("Sin permiso no suenan avisos; igual los ves aquí en Mis avisos. 🔔");return;}
+    msg32("🔔 Avisos activados en este celular. Con la app cerrada se encienden con el enviador push gratuito del servidor.");
+    cargarAvisos32();
+  });
+  cargarPublico32();estadoReferidos32();cargarAvisos32();
+  try{
+    const inv=new URLSearchParams(location.search).get("inv")
+      ||localStorage.getItem("mav_inv_pendiente");
+    if(inv){const inp=$("codigoAmigo32"); if(inp)inp.value=inv;
+      localStorage.setItem("mav_inv_pendiente",inv);}
+  }catch(e){}
+  setInterval(()=>{estadoReferidos32();cargarAvisos32();},60000);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build32);
+else build32();
 })();
 
 
