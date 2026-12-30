@@ -1265,7 +1265,7 @@ body.owner-pass #hdrPlan{display:none}
 </section>
 
 <footer>© 2026 Héctor Valencia. Todos los derechos reservados.<br>
-Mi Artista Virtual v3.2 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
+Mi Artista Virtual v3.3 · Hecho en Tampico, Tamaulipas 🇲🇽</footer>
 </div>
 
 <nav class="tabs"><div class="in">
@@ -7723,5 +7723,293 @@ else build32();
 
 
 </script>
+<script>
+/* ===== v3.3 · Códigos de regalo del dueño =====
+   © 2026 Héctor Valencia. El dueño genera códigos en su panel 👑
+   (plan, duración 30 días/6 meses/1 año/sin vencimiento, usos y nota)
+   para su familia: nadie paga. El código lleva firma para validarse
+   en cualquier celular; el servidor propio (Supabase) valida usos y
+   anti-reuso entre celulares cuando el SQL de códigos esté aplicado
+   (servidor/v33-codigos-regalo.sql). Sin servidor, el registro vive
+   en el celular del dueño y cada perfil canjea una sola vez.
+   Pase libre del dueño e intro oficial intactos. */
+(function(){
+"use strict";
+const on=(id,ev,fn)=>{const e=$(id); if(e)e.addEventListener(ev,fn);};
+function prof(){try{return me();}catch(e){return null;}}
+function sesion(){try{return mavSession();}catch(e){return null;}}
+async function api(path,opts){
+  try{return await mavFetch(path,opts||{method:"GET"});}
+  catch(e){return {ok:false,status:0,data:null};}
+}
+const APP_URL="https://elthorvalencia-collab.github.io/mi-artista-virtual-app/";
+const PLANES33={V:"Vecino",A:"Artista",E:"Estudio",N:"Negocio"};
+const LETRA33={"Vecino":"V","Artista":"A","Estudio":"E","Negocio":"N"};
+const DUR33={"1":{dias:30,texto:"30 días"},"2":{dias:180,texto:"6 meses"},
+             "3":{dias:365,texto:"1 año"},"0":{dias:0,texto:"sin vencimiento"}};
+const B32="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function hash33(s){
+  let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);
+    h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0)*4294967296+(h1>>>0);
+}
+function firma33(payload){
+  let n=hash33("hector-valencia-mi-artista-virtual-regalo-2026|"+payload),out="";
+  for(let i=0;i<4;i++){out+=B32[n%31];n=Math.floor(n/31);}
+  return out;
+}
+function azar33(n){let s="";const a=new Uint32Array(n);
+  try{crypto.getRandomValues(a);}catch(e){for(let i=0;i<n;i++)a[i]=Math.random()*4294967296;}
+  for(let i=0;i<n;i++)s+=B32[a[i]%31];return s;}
+function crearCodigo33(plan,durKey,usos){
+  const payload=LETRA33[plan]+durKey+String(Math.min(99,Math.max(1,usos))).padStart(2,"0")+azar33(6);
+  return "HV-"+payload.slice(0,5)+"-"+payload.slice(5)+"-"+firma33(payload);
+}
+function leerCodigo33(raw){
+  const limpio=String(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!limpio.startsWith("HV")||limpio.length!==16)return null;
+  const payload=limpio.slice(2,12),sig=limpio.slice(12);
+  if(firma33(payload)!==sig)return null;
+  const plan=PLANES33[payload[0]],dur=DUR33[payload[1]];
+  const usos=parseInt(payload.slice(2,4),10);
+  if(!plan||!dur||!(usos>=1))return null;
+  return {codigo:"HV-"+payload.slice(0,5)+"-"+payload.slice(5)+"-"+sig,
+          plan:plan,dias:dur.dias,durTexto:dur.texto,usosMax:usos};
+}
+function registro33(){
+  try{DB.ownerCenter=DB.ownerCenter||{};
+    if(!Array.isArray(DB.ownerCenter.giftCodes))DB.ownerCenter.giftCodes=[];
+    return DB.ownerCenter.giftCodes;}catch(e){return [];}
+}
+function msg33(t){const e=$("msgRegalo33");if(e)e.textContent=t;}
+function msgDueno33(t){const e=$("msgDuenoRegalo33");if(e)e.textContent=t;}
+function fecha33(iso){try{return new Date(iso).toLocaleDateString("es-MX",
+  {day:"numeric",month:"long",year:"numeric"});}catch(e){return iso;}}
+function estadoRegalo33(){
+  const box=$("estadoRegalo33");if(!box)return;
+  const p=prof();
+  if(p&&p.gift&&p.gift.plan){
+    box.innerHTML='<div class="passbanner">🎁 <b>Tu regalo activo:</b> plan '+esc(p.gift.plan)
+      +(p.gift.until?" gratis hasta el <b>"+esc(fecha33(p.gift.until))+"</b>":" gratis <b>sin vencimiento</b>")
+      +'. Cortesía de Héctor Valencia 👑</div>';
+  }else box.innerHTML="";
+}
+function aplicarRegalo33(p,info,hastaISO){
+  const pl=PLANS.find(x=>x.name===info.plan);
+  p.plan=info.plan;
+  if(pl)p.credits={preview:Math.max(p.credits.preview||0,pl.credits.preview),
+                    bases:Math.max(p.credits.bases||0,pl.credits.bases),
+                    full:Math.max(p.credits.full||0,pl.credits.full)};
+  p.gift={plan:info.plan,code:info.codigo,redeemedAt:new Date().toISOString(),
+          until:hastaISO||null};
+  p.giftUsed=Array.isArray(p.giftUsed)?p.giftUsed:[];
+  if(!p.giftUsed.includes(info.codigo))p.giftUsed.push(info.codigo);
+  try{save();refreshPlans();refreshCredits();}catch(e){}
+  estadoRegalo33();
+}
+async function canjear33(){
+  const inp=$("codigoRegalo33");
+  const info=leerCodigo33(inp?inp.value:"");
+  if(!info){msg33("❌ Ese código no es válido. Revisa que esté completo, tal como te lo mandaron.");return;}
+  const p=prof();
+  if(!p){msg33("Primero entra con tu nombre o tu cuenta y luego canjea tu código 🎁");return;}
+  if(Array.isArray(p.giftUsed)&&p.giftUsed.includes(info.codigo)){
+    msg33("⚠️ Este código ya lo canjeaste en tu cuenta. Cada código se usa una vez por persona.");return;}
+  const local=registro33().find(c=>c.code===info.codigo);
+  if(local&&local.active===false){
+    msg33("⛔ Este código fue apagado por el dueño. Pídele uno nuevo a Héctor 👑");return;}
+  if(local&&(local.uses||0)>=(local.usesMax||info.usosMax)){
+    msg33("⚠️ Este código ya se usó todas sus veces. Pídele uno nuevo a Héctor 👑");return;}
+  const btn=$("btnCanjear33");if(btn)btn.disabled=true;
+  let servidor=null;
+  if(sesion()&&sesion().user){
+    const r=await api("/rest/v1/rpc/canjear_codigo_regalo",{method:"POST",
+      body:JSON.stringify({p_codigo:info.codigo})});
+    if(r.ok&&r.data&&typeof r.data.ok!=="undefined")servidor=r.data;
+  }
+  if(btn)btn.disabled=false;
+  if(servidor&&!servidor.ok){
+    const motivos={
+      apagado:"⛔ Este código fue apagado por el dueño. Pídele uno nuevo a Héctor 👑",
+      agotado:"⚠️ Este código ya se usó todas sus veces. Pídele uno nuevo a Héctor 👑",
+      ya_canjeado:"⚠️ Este código ya lo canjeaste con tu cuenta. Una vez por persona 😉",
+      vencido:"⌛ Este código ya venció. Pídele uno nuevo a Héctor 👑"};
+    if(motivos[servidor.motivo]){msg33(motivos[servidor.motivo]);return;}
+    /* no_registrado: código creado antes de encender el servidor;
+       se valida con su firma en este celular, sin bloquear a la familia. */
+    servidor=null;
+  }
+  const dias=servidor&&servidor.duracion_dias!=null?servidor.duracion_dias:info.dias;
+  const hasta=servidor&&servidor.vence_en?servidor.vence_en
+    :(dias>0?new Date(Date.now()+dias*86400000).toISOString():null);
+  aplicarRegalo33(p,info,hasta);
+  if(local){local.uses=(local.uses||0)+1;try{save();}catch(e){}pintarLista33();}
+  msg33("🎉 ¡Listo! Tu plan "+info.plan+" quedó activo gratis "
+    +(hasta?"hasta el "+fecha33(hasta):"sin vencimiento")
+    +(servidor?". Validado en el servidor ✅":".")+" A crear, artista 🎤");
+  toast("🎁 Plan "+info.plan+" de regalo activado");
+  if(inp)inp.value="";
+}
+function revisarVencimiento33(){
+  const p=prof();if(!p||!p.gift||!p.gift.until)return;
+  if(new Date(p.gift.until).getTime()>Date.now())return;
+  const planRegalo=p.gift.plan;p.gift=null;
+  let dueno=false;try{dueno=!!ownerUnlocked;}catch(e){}
+  if(!dueno&&p.plan===planRegalo){
+    p.plan="Gratis";const g=PLANS.find(x=>x.name==="Gratis");
+    if(g)p.credits=Object.assign({},g.credits);
+    toast("⌛ Tu regalo del plan "+planRegalo+" terminó. Puedes renovar o pedir otro código 🎁");
+  }
+  try{save();refreshPlans();refreshCredits();}catch(e){}
+  estadoRegalo33();
+}
+function mensajeWhats33(c){
+  return "🎁 ¡Te regalo el plan "+c.plan+" de Mi Artista Virtual, gratis "
+    +(c.dias>0?"por "+c.durTexto:"sin vencimiento")+"! 🎤\n\n"
+    +"Tu código: "+c.code+"\n\n"
+    +"1) Abre la app: "+APP_URL+"\n"
+    +"2) Entra con tu nombre o tu cuenta\n"
+    +"3) Ve a Planes → «🎁 Tengo un código de regalo», pega tu código y toca Canjear\n\n"
+    +"Es de parte de Héctor Valencia 👑 ¡A crear tu primera canción!";
+}
+async function copiar33(texto,aviso){
+  try{await navigator.clipboard.writeText(texto);toast(aviso||"Copiado 📋");return true;}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=texto;
+    document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand("copy");}catch(err){}
+    ta.remove();toast(ok?(aviso||"Copiado 📋"):"Copia el código a mano, socio 📋");return ok;}
+}
+function pintarLista33(){
+  const box=$("listaRegalos33");if(!box)return;
+  const lista=registro33();
+  if(!lista.length){box.innerHTML='<p class="small">Todavía no generas códigos. Crea el primero para tu familia 🎁</p>';return;}
+  box.innerHTML=lista.slice().reverse().map(c=>{
+    const agotado=(c.uses||0)>=(c.usesMax||1);
+    const estado=c.active===false?"⛔ Apagado":(agotado?"⚠️ Agotado":"✅ Activo");
+    return '<div class="songitem"><h3>🎁 '+esc(c.code)+'</h3>'
+      +'<p class="tiny">Plan <b>'+esc(c.plan)+'</b> · '+esc(c.durTexto)
+      +' · Usos '+(c.uses||0)+"/"+(c.usesMax||1)+' · '+estado
+      +(c.server?" · 🌐 en servidor":"")
+      +(c.note?" · 📝 "+esc(c.note):"")
+      +' · '+esc(fecha33(c.created))+'</p>'
+      +'<div class="btnrow">'
+      +'<button class="btn cyan" data-gift-copy="'+esc(c.code)+'">📋 Copiar</button>'
+      +'<button class="btn gold" data-gift-wa="'+esc(c.code)+'">💬 WhatsApp</button>'
+      +'<button class="btn ghost" data-gift-toggle="'+esc(c.code)+'">'
+      +(c.active===false?"▶️ Encender":"⛔ Apagar")+'</button></div></div>';
+  }).join("");
+  box.querySelectorAll("[data-gift-copy]").forEach(b=>b.onclick=()=>{
+    const c=registro33().find(x=>x.code===b.dataset.giftCopy);
+    if(c)copiar33(mensajeWhats33(c),"Mensaje con código copiado 📋");});
+  box.querySelectorAll("[data-gift-wa]").forEach(b=>b.onclick=()=>{
+    const c=registro33().find(x=>x.code===b.dataset.giftWa);
+    if(c)window.open("https://wa.me/?text="+encodeURIComponent(mensajeWhats33(c)),"_blank");});
+  box.querySelectorAll("[data-gift-toggle]").forEach(b=>b.onclick=async()=>{
+    const c=registro33().find(x=>x.code===b.dataset.giftToggle);if(!c)return;
+    c.active=c.active===false?true:false;
+    try{save();}catch(e){}
+    if(sesion()&&sesion().user){
+      await api("/rest/v1/rpc/apagar_codigo_regalo",{method:"POST",
+        body:JSON.stringify({p_codigo:c.code,p_activo:c.active})});
+    }
+    pintarLista33();
+    toast(c.active?"▶️ Código encendido":"⛔ Código apagado: ya no se puede canjear");
+  });
+}
+async function generar33(){
+  const plan=($("giftPlan33")||{}).value||"Artista";
+  const durKey=($("giftDur33")||{}).value||"1";
+  let usos=parseInt((($("giftUsos33")||{}).value||"1").replace(/[^0-9]/g,""),10);
+  if(!(usos>=1))usos=1;if(usos>99)usos=99;
+  const nota=(($("giftNota33")||{}).value||"").trim().slice(0,80);
+  const code=crearCodigo33(plan,durKey,usos);
+  const dur=DUR33[durKey];
+  const c={code:code,plan:plan,dias:dur.dias,durTexto:dur.texto,usesMax:usos,
+           uses:0,note:nota,active:true,server:false,created:new Date().toISOString()};
+  registro33().push(c);
+  try{save();}catch(e){}
+  if(sesion()&&sesion().user){
+    const r=await api("/rest/v1/rpc/crear_codigo_regalo",{method:"POST",
+      body:JSON.stringify({p_codigo:code,p_plan:plan,p_duracion_dias:dur.dias,
+                           p_usos_max:usos,p_nota:nota})});
+    if(r.ok&&r.data&&r.data.ok){c.server=true;try{save();}catch(e){}}
+  }
+  pintarLista33();
+  const out=$("giftNuevo33");
+  if(out)out.innerHTML='<div class="passbanner">🎁 <b>Tu código nuevo:</b> '
+    +'<span style="font-size:1.15em;letter-spacing:1px">'+esc(code)+'</span><br>'
+    +"Plan "+esc(plan)+" · "+esc(dur.texto)+" · "+usos+" uso"+(usos>1?"s":"")
+    +(c.server?" · 🌐 registrado en servidor":"")+"</div>";
+  msgDueno33(c.server
+    ?"Código creado y registrado en el servidor 🌐 Mándalo por WhatsApp a tu familia."
+    :"Código creado ✅ Mándalo por WhatsApp. La validación de usos entre celulares se enciende al aplicar el SQL de códigos en tu servidor; mientras, el código se valida con su firma.");
+  toast("🎁 Código de regalo creado");
+}
+function buildRegaloUsuario33(){
+  const planes=$("tab-planes");if(!planes||$("regaloCard33"))return;
+  const card=document.createElement("div");card.className="card";card.id="regaloCard33";
+  card.innerHTML='<h2>🎁 Tengo un código de regalo</h2>'
+    +'<p class="small">¿Héctor te mandó un código? Pégalo aquí y tu plan se activa '
+    +'gratis por el tiempo del regalo. Sin tarjeta, sin cobro.</p>'
+    +'<div id="estadoRegalo33"></div>'
+    +'<label for="codigoRegalo33">Tu código de regalo</label>'
+    +'<input type="text" id="codigoRegalo33" placeholder="Ej. HV-XXXXX-XXXXX-XXXX" '
+    +'autocomplete="off" autocapitalize="characters" style="text-transform:uppercase">'
+    +'<div class="btnrow"><button class="btn gold" id="btnCanjear33">🎁 Canjear mi regalo</button></div>'
+    +'<p class="tiny" id="msgRegalo33"></p>';
+  const anchor=$("planCards");
+  if(anchor)anchor.insertAdjacentElement("afterend",card);
+  else planes.appendChild(card);
+  on("btnCanjear33","click",canjear33);
+  estadoRegalo33();
+}
+function buildRegaloDueno33(){
+  const panel=$("ownerPanel");if(!panel)return;
+  const inject=()=>{
+    let dueno=false;try{dueno=!!ownerUnlocked;}catch(e){}
+    if(!dueno||$("ownerGift33")||!panel.innerHTML.trim())return;
+    const d=document.createElement("div");d.className="card";d.id="ownerGift33";
+    d.style.marginTop="14px";
+    d.innerHTML='<h2>🎁 Códigos de regalo para tu familia</h2>'
+      +'<p class="small">Genera un código y mándalo por WhatsApp: tu familia entra '
+      +'gratis con el plan que elijas, sin pagarte a ti mismo ni cobrarles. '
+      +'Tú decides plan, duración y cuántas veces se puede usar.</p>'
+      +'<label for="giftPlan33">Plan del regalo</label>'
+      +'<select id="giftPlan33"><option>Vecino</option><option selected>Artista</option>'
+      +'<option>Estudio</option><option>Negocio</option></select>'
+      +'<label for="giftDur33">Duración</label>'
+      +'<select id="giftDur33"><option value="1" selected>30 días</option>'
+      +'<option value="2">6 meses</option><option value="3">1 año</option>'
+      +'<option value="0">Sin vencimiento</option></select>'
+      +'<label for="giftUsos33">¿Cuántas veces se puede usar?</label>'
+      +'<input type="text" inputmode="numeric" id="giftUsos33" value="1">'
+      +'<label for="giftNota33">Nota para ti (opcional, ej. «para mamá»)</label>'
+      +'<input type="text" id="giftNota33" maxlength="80" placeholder="Para quién es">'
+      +'<div class="btnrow"><button class="btn gold" id="btnGiftCrear33">🎁 Generar código</button></div>'
+      +'<div id="giftNuevo33"></div><p class="tiny" id="msgDuenoRegalo33"></p>'
+      +'<h3 style="margin-top:16px">📋 Mis códigos generados</h3><div id="listaRegalos33"></div>'
+      +'<p class="tiny">🌐 Con tu cuenta del servidor y el SQL de códigos aplicado, '
+      +'los usos se cuentan entre celulares y nadie reutiliza un código. '
+      +'Apagar un código impide canjes nuevos; quien ya lo canjeó conserva su regalo hasta que venza.</p>';
+    panel.appendChild(d);
+    on("btnGiftCrear33","click",generar33);
+    pintarLista33();
+  };
+  new MutationObserver(inject).observe(panel,{childList:true});
+  setInterval(inject,1500);inject();
+}
+function init33(){
+  buildRegaloUsuario33();buildRegaloDueno33();revisarVencimiento33();
+  setInterval(()=>{estadoRegalo33();revisarVencimiento33();},60000);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init33);
+else init33();
+})();
+</script>
+
 </body>
 </html>
